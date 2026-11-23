@@ -10,17 +10,17 @@ import org.polyfrost.polyblur.client.PolyBlurConfig
 import org.polyfrost.polyblur.client.blur.PhosphorFeedback
 import java.io.IOException
 //? if =1.8.9 {
-/^import com.mojang.blaze3d.platform.GlStateManager
+/*import com.mojang.renderpearl.backend.opengl.GlStateManager
 import net.minecraft.client.render.platform.GLX
 import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL13
 import org.lwjgl.opengl.GL14
 import org.polyfrost.polyblur.client.blur.FrameClock
 import org.polyfrost.polyblur.mixin.client.PostChainAccessor
-^///?}
+*///?}
 
 //? if =1.8.9 {
-/^object PhosphorBlur {
+/*object PhosphorBlur {
     private var previous: RenderTarget? = null
     private var lastFrame = -1L
 
@@ -118,8 +118,8 @@ import org.polyfrost.polyblur.mixin.client.PostChainAccessor
 
     private val MATRIX_MODES = intArrayOf(GL11.GL_TEXTURE, GL11.GL_PROJECTION, GL11.GL_MODELVIEW)
 }
-^///?} else {
-/^object PhosphorBlur {
+*///?} else {
+object PhosphorBlur {
     private val logger = LogManager.getLogger(PhosphorBlur::class.java)
     private val shaderLocation = location("minecraft", "shaders/post/phosphor_motion_blur.json")
 
@@ -168,10 +168,10 @@ import org.polyfrost.polyblur.mixin.client.PostChainAccessor
         }
     }
 }
-^///?}
+//?}
 
 //? if =1.8.9 {
-/^fun PostChain.setUniform(name: String, value: Float) {
+/*fun PostChain.setUniform(name: String, value: Float) {
     for (pass in (this as PostChainAccessor).passes) {
         pass.effect.getUniform(name)?.set(value)
     }
@@ -198,7 +198,7 @@ fun PostChain.processLegacy(passes: IntRange? = null) {
     GlStateManager.enableAlphaTest()
     Minecraft.getInstance().mainRenderTarget.bindWrite(true)
 }
-^///?}
+*///?}
 *///?}
 
 //? if =1.21.4 {

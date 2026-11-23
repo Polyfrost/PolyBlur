@@ -36,7 +36,7 @@ val modid: String = sc.properties["mod.id"]
 val modname: String = sc.properties["mod.name"]
 val modversion: String = sc.properties["mod.version"]
 val mcversion: String = sc.current.version
-val mcDependencyVersion: String = sc.properties.getOrNull<String>("deps.minecraft") ?: mcversion
+val mcDependencyVersion: String = sc.properties.getOrNull("deps.minecraft") ?: mcversion
 val versionrange: String = sc.properties["mod.mc_compat"]
 val loaderversion: String = sc.properties["deps.fabric_loader"]
 val oneconfigversion: String = sc.properties["deps.oneconfig"]
@@ -103,10 +103,10 @@ dependencies {
     }
     modImplementation("org.polyfrost.oneconfig:$mcversion-$loader:$oneconfigversion")
 
-    testImplementation("org.junit.jupiter:junit-jupiter:${sc.properties.get<String>("deps.junit")}")
+    testImplementation("org.junit.jupiter:junit-jupiter:${sc.properties.get("deps.junit")}")
     testImplementation("net.fabricmc:fabric-loader-junit:$loaderversion")
 
-    errorprone("com.google.errorprone:error_prone_core:${sc.properties.get<String>("deps.errorprone")}")
+    errorprone("com.google.errorprone:error_prone_core:${sc.properties.get("deps.errorprone")}")
 }
 
 tasks.withType<JavaCompile>().configureEach {

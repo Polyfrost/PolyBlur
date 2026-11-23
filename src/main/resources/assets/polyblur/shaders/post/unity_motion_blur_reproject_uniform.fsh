@@ -1,4 +1,4 @@
-#version 150
+#version 330
 
 // blur pass variant for versions without ubo support using individual uniforms
 

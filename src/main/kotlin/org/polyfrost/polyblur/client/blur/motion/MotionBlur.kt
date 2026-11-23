@@ -9,9 +9,9 @@ import org.apache.logging.log4j.LogManager
 import org.polyfrost.polyblur.client.blur.phosphor.location
 import java.io.IOException
 //? if =1.8.9 {
-/^import org.polyfrost.polyblur.client.blur.phosphor.processLegacy
+/*import org.polyfrost.polyblur.client.blur.phosphor.processLegacy
 import org.polyfrost.polyblur.client.blur.phosphor.setUniform
-^///?}
+*///?}
 
 object MotionBlur {
     private val logger = LogManager.getLogger(MotionBlur::class.java)

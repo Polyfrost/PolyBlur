@@ -1,4 +1,4 @@
-#version 150
+#version 330
 
 // variant for versions without ubo support
 
