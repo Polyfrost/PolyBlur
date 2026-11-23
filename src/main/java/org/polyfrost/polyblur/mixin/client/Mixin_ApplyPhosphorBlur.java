@@ -102,6 +102,7 @@ public class Mixin_ApplyPhosphorBlur {
     *///?} else {
     /*private void polyblur$applyPhosphorBlur(float tickDelta, long startTime, CallbackInfo ci) {
     *///?}
+        //~ if =1.8.9 'level' -> 'world', 'getConnection' -> 'getNetworkHandler'
         if (!PolyBlurConfig.INSTANCE.isEnabled() || this.minecraft.level == null || this.minecraft.getConnection() == null) {
             return;
         }
@@ -111,7 +112,7 @@ public class Mixin_ApplyPhosphorBlur {
         boolean useMotion = PolyBlurConfig.INSTANCE.getBlurType() == 1;
         //? if =1.8.9 {
         /*if (!GLX.usePostProcess) return;
-        RenderTarget target = this.minecraft.getMainRenderTarget();
+        RenderTarget target = this.minecraft.getRenderTarget();
         if (PolyBlurConfig.INSTANCE.getBlurType() == 2) {
             HybridHandPhosphor.render(target);
         } else if (PolyBlurConfig.INSTANCE.getBlurHand()) {
@@ -167,14 +168,17 @@ public class Mixin_ApplyPhosphorBlur {
     //?} else {
     /*private void polyblur$applyReprojectBlur(DeltaTracker deltaTracker, boolean tick, CallbackInfo ci) {
     *///?}
+        //~ if =1.8.9 'level' -> 'world', 'getConnection' -> 'getNetworkHandler'
         if (!PolyBlurConfig.INSTANCE.isEnabled() || this.minecraft.level == null || this.minecraft.getConnection() == null) {
             return;
         }
         int blurType = PolyBlurConfig.INSTANCE.getBlurType();
         //? if >=26.2 {
         RenderTarget target = this.mainRenderTarget;
-        //?} else {
+        //?} elif >1.8.9 {
         /*RenderTarget target = this.minecraft.getMainRenderTarget();
+        *///?} else {
+        /*RenderTarget target = this.minecraft.getRenderTarget();
         *///?}
         if (blurType == 0) {
             if (PolyBlurConfig.INSTANCE.getBlurHand()) {
@@ -215,8 +219,10 @@ public class Mixin_ApplyPhosphorBlur {
         ResourcePoolHolder.INSTANCE.setPool(this.resourcePool);
         //? if >=26.2 {
         ResourcePoolHolder.INSTANCE.setMainTarget(this.mainRenderTarget);
-        //?} else {
+        //?} elif >1.8.9 {
         /*ResourcePoolHolder.INSTANCE.setMainTarget(this.minecraft.getMainRenderTarget());
+        *///?} else {
+        /*ResourcePoolHolder.INSTANCE.setMainTarget(this.minecraft.getRenderTarget());
         *///?}
     }
     //?}

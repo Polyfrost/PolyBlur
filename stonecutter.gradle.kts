@@ -25,6 +25,7 @@ stonecutter {
                 replace("net.minecraft.client.renderer.PostChain", "net.minecraft.client.render.PostChain")
                 replace("net.minecraft.server.Bootstrap", "net.minecraft.Bootstrap")
                 replace("import net.minecraft.util.Mth\n", "import net.minecraft.util.math.MathHelper as Mth\n")
+                replace(".getMainRenderTarget()", ".getRenderTarget()")
             }
             string(eval(current.version, ">= 26.3")) {
                 replace("com.mojang.blaze3d.GpuFormat", "com.mojang.renderpearl.api.GpuFormat")

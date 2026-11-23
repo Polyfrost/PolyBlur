@@ -196,7 +196,7 @@ fun PostChain.processLegacy(passes: IntRange? = null) {
     GlStateManager.disableBlend()
     GlStateManager.enableDepthTest()
     GlStateManager.enableAlphaTest()
-    Minecraft.getInstance().mainRenderTarget.bindWrite(true)
+    Minecraft.getInstance().renderTarget.bindWrite(true)
 }
 *///?}
 *///?}
