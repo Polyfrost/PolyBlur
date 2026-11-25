@@ -23,7 +23,7 @@ void main() {
     if (Mode < 0.5) {
         // weighted max
         phosphor = max(prev.rgb * feedback, curr.rgb);
-    } else if (Mode < 1.5) {
+    } else if (Mode < 1.5 || Mode > 2.5) {
         // linear mix
         phosphor = mix(curr.rgb, prev.rgb, feedback);
     } else {

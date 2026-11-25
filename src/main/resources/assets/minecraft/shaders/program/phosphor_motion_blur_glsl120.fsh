@@ -23,7 +23,7 @@ void main() {
     if (Mode < 0.5) {
         // weighted max
         blended = max(prev.rgb * feedback, curr.rgb);
-    } else if (Mode < 1.5) {
+    } else if (Mode < 1.5 || Mode > 2.5) {
         // linear mix
         blended = mix(curr.rgb, prev.rgb, feedback);
     } else {
