@@ -10,6 +10,12 @@ object HybridWorldPass {
     fun run(mainTarget: RenderTarget) {
         val snapshot = WorldSnapshotTracker.ensure(mainTarget) ?: return
 
+        // the hand pass skips too, so nothing reads the snapshot this frame
+        if (HybridIdle.update()) {
+            WorldSnapshotTracker.markCaptured(false)
+            return
+        }
+
         if (WorldCamera.velocitySettled) {
             WorldSnapshotTracker.markCaptured(RenderTargetTracker.blit(mainTarget, snapshot))
             return

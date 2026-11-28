@@ -10,6 +10,7 @@ import org.polyfrost.polyblur.PolyBlurConstants
 import org.polyfrost.polyblur.client.PolyBlurConfig
 import org.polyfrost.polyblur.client.blur.PhosphorFeedback
 import org.polyfrost.polyblur.client.blur.BlurPrewarm
+import org.polyfrost.polyblur.client.blur.motion.HybridIdle
 // import org.polyfrost.polyblur.client.blur.BlurProfiler
 
 //? if >=26.2 {
@@ -88,6 +89,11 @@ object HybridHandPhosphor {
 
     private fun renderInner(renderTarget: RenderTarget) {
         if (BlurPrewarm.failed) return
+        // the frame would come out unchanged, so skip it and re-prime the history once the hand moves again
+        if (HybridIdle.skipping) {
+            RenderTargetTracker.requireBootstrap()
+            return
+        }
         if (!RenderTargetTracker.isAttachmentInSync(renderTarget)) {
             RenderTargetTracker.requireBootstrap()
             return
