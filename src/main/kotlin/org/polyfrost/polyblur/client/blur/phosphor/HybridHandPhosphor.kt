@@ -182,6 +182,7 @@ object HybridHandPhosphor {
     private var prevWidth = -1
     private var prevHeight = -1
     private var lastFrame = -1L
+    private var writeA = false
 
     private val handStrength: Float
         get() = PhosphorFeedback.of(PhosphorBlur.phosphorMode, PolyBlurConfig.handBlurStrength)
@@ -199,7 +200,9 @@ object HybridHandPhosphor {
         lastFrame = FrameClock.frame
         shader.setUniform("BlendFactor", if (bootstrap) 0f else handStrength)
         shader.setUniform("Mode", PhosphorBlur.phosphorMode.toFloat())
-        shader.processLegacy(1..3)
+        // the two history targets ping-pong, so the output never needs a separate copy into the history
+        shader.processLegacy(if (writeA) 3..4 else 1..2)
+        writeA = !writeA
     }
 
     private fun getPostChain(renderTarget: RenderTarget): PostChain? {

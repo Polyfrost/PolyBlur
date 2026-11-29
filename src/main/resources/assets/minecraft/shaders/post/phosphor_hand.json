@@ -1,7 +1,7 @@
 {
     "targets": [
-        "swap",
-        "previous",
+        "history_a",
+        "history_b",
         "world"
     ],
     "passes": [
@@ -13,11 +13,11 @@
         {
             "name": "phosphor_hand",
             "intarget": "minecraft:main",
-            "outtarget": "swap",
+            "outtarget": "history_b",
             "auxtargets": [
                 {
                     "name": "PrevSampler",
-                    "id": "previous"
+                    "id": "history_a"
                 },
                 {
                     "name": "WorldSampler",
@@ -27,12 +27,27 @@
         },
         {
             "name": "blit",
-            "intarget": "swap",
-            "outtarget": "previous"
+            "intarget": "history_b",
+            "outtarget": "minecraft:main"
+        },
+        {
+            "name": "phosphor_hand",
+            "intarget": "minecraft:main",
+            "outtarget": "history_a",
+            "auxtargets": [
+                {
+                    "name": "PrevSampler",
+                    "id": "history_b"
+                },
+                {
+                    "name": "WorldSampler",
+                    "id": "world"
+                }
+            ]
         },
         {
             "name": "blit",
-            "intarget": "swap",
+            "intarget": "history_a",
             "outtarget": "minecraft:main"
         }
     ]

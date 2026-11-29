@@ -25,6 +25,8 @@ object MotionBlur {
     fun render(renderTarget: RenderTarget) {
         val shader = getPostChain(renderTarget) ?: return
         MotionVelocity.update(renderTarget.viewWidth, renderTarget.viewHeight)
+        // the shader would copy the frame unchanged, so skip both full-screen passes
+        if (MotionVelocity.still) return
         shader.setUniform("VelocityX", MotionVelocity.velX)
         shader.setUniform("VelocityY", MotionVelocity.velY)
         shader.setUniform("Samples", MotionVelocity.samples)
@@ -84,6 +86,7 @@ object MotionBlur {
         }
 
         MotionVelocity.update(renderTarget.viewWidth, renderTarget.viewHeight)
+        if (MotionVelocity.still) return
         shader?.setUniform("VelocityX", MotionVelocity.velX)
         shader?.setUniform("VelocityY", MotionVelocity.velY)
         shader?.setUniform("Samples", MotionVelocity.samples)
@@ -128,6 +131,7 @@ object MotionBlur {
         }
 
         MotionVelocity.update(renderTarget.viewWidth, renderTarget.viewHeight)
+        if (MotionVelocity.still) return
 
         val builder = FrameGraphBuilder()
         val targetBundle = MotionTargetBundle(builder.importExternal("main", renderTarget))
@@ -237,6 +241,7 @@ object MotionBlur {
         val tempTarget = InternalTargetTracker.target ?: return
 
         MotionVelocity.update(renderTarget.width, renderTarget.height)
+        if (MotionVelocity.still) return
         MotionBlurUniforms.upload(
             MotionVelocity.velX,
             MotionVelocity.velY,
