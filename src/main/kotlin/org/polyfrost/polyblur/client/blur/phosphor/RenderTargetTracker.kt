@@ -326,14 +326,6 @@ object RenderTargetTracker {
 
         skipLogged = false
 
-        if (plan == BlitPlan.COPY) {
-            RenderSystem.getDevice().createCommandEncoder().copyTextureToTexture(
-                srcTexture, dstTexture,
-                0, 0, 0, 0, 0, srcTextureWidth, srcTextureHeight
-            )
-            return true
-        }
-
         RenderSystem.getDevice().createCommandEncoder().createRenderPass(
             { "PolyBlur/Previous Frame Tracker Blit" },
             dstView,
