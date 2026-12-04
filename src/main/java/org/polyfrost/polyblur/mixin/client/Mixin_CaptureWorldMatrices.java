@@ -12,6 +12,7 @@ import org.polyfrost.polyblur.client.PolyBlurConfig;
 import org.polyfrost.polyblur.client.blur.motion.MotionBlur;
 import org.polyfrost.polyblur.client.blur.phosphor.HybridHandPhosphor;
 import org.polyfrost.polyblur.client.blur.phosphor.PhosphorBlur;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -128,7 +129,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LevelRenderer.class)
 public class Mixin_CaptureWorldMatrices {
     //? if =1.8.9 {
-    /*// after the profiler swap so mods drawing at the end of the world, like custom block highlight, still get world depth and land in the world snapshot
+    /*@Shadow private boolean newCamPitch;
+
+    // after the profiler swap so mods drawing at the end of the world, like custom block highlight, still get world depth and the world blur
     @Inject(method = "render(IFJ)V", at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiler/Profiler;swap(Ljava/lang/String;)V", args = "ldc=hand", shift = At.Shift.AFTER))
     private void polyblur$renderWorldBlur(int anaglyphRenderPass, float tickDelta, long renderTimeLimit, CallbackInfo ci) {
         if (!PolyBlurConfig.INSTANCE.isEnabled() || !GLX.usePostProcess) {
@@ -138,7 +141,7 @@ public class Mixin_CaptureWorldMatrices {
         RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
         if (PolyBlurConfig.INSTANCE.getBlurType() == 2) {
             MotionBlur.render(target);
-            HybridHandPhosphor.snapshotWorld(target);
+            if (this.newCamPitch) HybridHandPhosphor.markHandDepth();
             return;
         }
 

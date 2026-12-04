@@ -28,7 +28,6 @@ object MotionVelocity {
     var samples = 4f
         private set
 
-    /** Same cutoff as the unity_motion_blur shader, which passes the frame through unchanged below it. */
     val still: Boolean
         get() = velX * velX + velY * velY < 1e-9f
 

@@ -1,63 +1,70 @@
 package org.polyfrost.polyblur.client.blur.motion
 
-//? if =1.21.1 || =1.8.9 {
-/*import com.google.gson.JsonSyntaxException
-import com.mojang.blaze3d.pipeline.RenderTarget
-import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.PostChain
-import org.apache.logging.log4j.LogManager
-import org.polyfrost.polyblur.client.blur.phosphor.location
-import java.io.IOException
 //? if =1.8.9 {
-/*import org.polyfrost.polyblur.client.blur.phosphor.processLegacy
-import org.polyfrost.polyblur.client.blur.phosphor.setUniform
-*///?}
+/*import com.mojang.blaze3d.pipeline.RenderTarget
+import net.minecraft.client.render.PostPass
+import org.polyfrost.polyblur.client.blur.phosphor.LegacyPasses
+import org.polyfrost.polyblur.client.blur.phosphor.LegacyWorldTarget
 
 object MotionBlur {
-    private val logger = LogManager.getLogger(MotionBlur::class.java)
-    private val shaderLocation = location("minecraft", "shaders/post/unity_motion_blur.json")
-
-    private var postChain: PostChain? = null
-    private var prevWidth = -1
-    private var prevHeight = -1
+    private var pass: PostPass? = null
 
     @JvmStatic
     fun render(renderTarget: RenderTarget) {
-        val shader = getPostChain(renderTarget) ?: return
         MotionVelocity.update(renderTarget.viewWidth, renderTarget.viewHeight)
-        // the shader would copy the frame unchanged, so skip both full-screen passes
         if (MotionVelocity.still) return
-        shader.setUniform("VelocityX", MotionVelocity.velX)
-        shader.setUniform("VelocityY", MotionVelocity.velY)
-        shader.setUniform("Samples", MotionVelocity.samples)
-        shader.setUniform("Jitter", MotionVelocity.JITTER)
-        //~ if =1.8.9 'process(0f)' -> 'processLegacy()'
-        shader.process(0f)
+        val output = LegacyWorldTarget.ensure(renderTarget.width, renderTarget.height)
+        val pass = getPass(renderTarget, output) ?: return
+        val effect = pass.effect
+        effect.getUniform("VelocityX")?.set(MotionVelocity.velX)
+        effect.getUniform("VelocityY")?.set(MotionVelocity.velY)
+        effect.getUniform("Samples")?.set(MotionVelocity.samples)
+        effect.getUniform("Jitter")?.set(MotionVelocity.JITTER)
+        LegacyPasses.run(pass)
+        LegacyPasses.copy(output, renderTarget)
+        LegacyPasses.restore(renderTarget)
     }
 
-    private fun getPostChain(renderTarget: RenderTarget): PostChain? {
-        if (postChain != null && renderTarget.viewWidth == prevWidth && renderTarget.viewHeight == prevHeight) {
-            return postChain
-        }
+    private fun getPass(renderTarget: RenderTarget, output: RenderTarget): PostPass? {
+        pass?.let { if (it.inTarget === renderTarget && it.outTarget === output) return it }
+        pass?.close()
+        pass = LegacyPasses.create("unity_motion_blur", renderTarget, output)
+        return pass
+    }
+}
+*///?}
 
-        postChain?.close()
-        postChain = null
+//? if =1.21.1 {
+/*import com.mojang.blaze3d.pipeline.RenderTarget
+import org.polyfrost.polyblur.client.blur.phosphor.LegacyBlit
+import org.polyfrost.polyblur.client.blur.phosphor.LegacyPassState
+import org.polyfrost.polyblur.client.blur.phosphor.LegacyProgram
+import org.polyfrost.polyblur.client.blur.phosphor.LegacyQuad
+import org.polyfrost.polyblur.client.blur.phosphor.LegacyScratchTarget
 
-        return try {
-            val minecraft = Minecraft.getInstance()
-            PostChain(minecraft.textureManager, minecraft.resourceManager, renderTarget, shaderLocation).also {
-                it.resize(renderTarget.viewWidth, renderTarget.viewHeight)
-                postChain = it
-                prevWidth = renderTarget.viewWidth
-                prevHeight = renderTarget.viewHeight
-            }
-        } catch (e: IOException) {
-            logger.error("Could not load motion blur", e)
-            null
-        } catch (e: JsonSyntaxException) {
-            logger.error("Could not parse motion blur", e)
-            null
-        }
+object MotionBlur {
+    @JvmStatic
+    fun render(renderTarget: RenderTarget) {
+        MotionVelocity.update(renderTarget.viewWidth, renderTarget.viewHeight)
+        if (MotionVelocity.still) return
+        val program = LegacyProgram.get("unity_motion_blur") ?: return
+
+        LegacyScratchTarget.updateSize(renderTarget.width, renderTarget.height)
+        val tempTarget = LegacyScratchTarget.target ?: return
+
+        program.sampler("DiffuseSampler", renderTarget.colorTextureId)
+        program.uniform("VelocityX").set(MotionVelocity.velX)
+        program.uniform("VelocityY").set(MotionVelocity.velY)
+        program.uniform("Samples").set(MotionVelocity.samples)
+        program.uniform("Jitter").set(MotionVelocity.JITTER)
+
+        LegacyPassState.begin()
+        tempTarget.bindWrite(true)
+        program.apply()
+        LegacyQuad.draw()
+        program.clear()
+        LegacyBlit.blit(tempTarget, renderTarget)
+        LegacyPassState.end(renderTarget)
     }
 }
 *///?}

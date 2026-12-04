@@ -113,3 +113,90 @@ object LegacyPassState {
     }
 }
 *///?}
+
+//? if =1.8.9 {
+/*import com.mojang.blaze3d.pipeline.RenderTarget
+import com.mojang.renderpearl.backend.opengl.GlStateManager
+import net.minecraft.client.Minecraft
+import net.minecraft.client.render.PostPass
+import net.minecraft.client.render.platform.GLX
+import org.apache.logging.log4j.LogManager
+import org.lwjgl.opengl.GL11
+import org.lwjgl.util.vector.Matrix4f
+import java.io.IOException
+
+class LegacyTarget(width: Int, height: Int) : RenderTarget(width, height, false) {
+    override fun clear() {}
+}
+
+object LegacyWorldTarget {
+    var target: LegacyTarget? = null
+        private set
+
+    fun ensure(width: Int, height: Int): LegacyTarget {
+        target?.let { if (it.width == width && it.height == height) return it }
+        target?.destroyBuffers()
+        return LegacyTarget(width, height).also { target = it }
+    }
+}
+
+object LegacyPasses {
+    private val logger = LogManager.getLogger(LegacyPasses::class.java)
+    private const val MAX_SAMPLER_UNIT = 2
+
+    fun create(program: String, input: RenderTarget, output: RenderTarget): PostPass? = try {
+        PostPass(Minecraft.getInstance().resourceManager, program, input, output).also {
+            it.setOrthoMatrix(ortho(output.width, output.height))
+        }
+    } catch (e: IOException) {
+        logger.error("Could not load shader {}", program, e)
+        null
+    }
+
+    fun run(pass: PostPass) {
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0)
+        GlStateManager.matrixMode(GL11.GL_TEXTURE)
+        GlStateManager.pushMatrix()
+        GlStateManager.loadIdentity()
+        pass.process(0f)
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0)
+        GlStateManager.popMatrix()
+        GlStateManager.matrixMode(GL11.GL_MODELVIEW)
+    }
+
+    fun copy(src: RenderTarget, dst: RenderTarget) {
+        src.bindWrite(false)
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0)
+        GlStateManager.bindTexture(dst.colorTextureId)
+        GL11.glCopyTexSubImage2D(
+            GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0,
+            minOf(src.width, dst.width), minOf(src.height, dst.height)
+        )
+    }
+
+    fun restore(mainTarget: RenderTarget) {
+        for (unit in MAX_SAMPLER_UNIT downTo 1) {
+            GlStateManager.activeTexture(GLX.GL_TEXTURE0 + unit)
+            GlStateManager.disableTexture()
+        }
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0)
+        GlStateManager.enableTexture()
+        GlStateManager.color4f(1f, 1f, 1f, 1f)
+        GlStateManager.disableBlend()
+        GlStateManager.enableDepthTest()
+        GlStateManager.enableAlphaTest()
+        mainTarget.bindWrite(true)
+    }
+
+    private fun ortho(width: Int, height: Int) = Matrix4f().apply {
+        setIdentity()
+        m00 = 2f / width
+        m11 = 2f / -height
+        m22 = -0.0020001999f
+        m33 = 1f
+        m03 = -1f
+        m13 = 1f
+        m23 = -1.0001999f
+    }
+}
+*///?}

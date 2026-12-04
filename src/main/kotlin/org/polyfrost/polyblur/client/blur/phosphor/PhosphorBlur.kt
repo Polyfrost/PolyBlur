@@ -1,23 +1,20 @@
 package org.polyfrost.polyblur.client.blur.phosphor
 
 //? if =1.21.1 || =1.8.9 {
-/*import com.google.gson.JsonSyntaxException
-import com.mojang.blaze3d.pipeline.RenderTarget
-import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.PostChain
-import org.apache.logging.log4j.LogManager
+/*import com.mojang.blaze3d.pipeline.RenderTarget
 import org.polyfrost.polyblur.client.PolyBlurConfig
+import org.polyfrost.polyblur.client.blur.FrameClock
 import org.polyfrost.polyblur.client.blur.PhosphorFeedback
-import java.io.IOException
 //? if =1.8.9 {
 /*import com.mojang.renderpearl.backend.opengl.GlStateManager
 import net.minecraft.client.render.platform.GLX
 import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL13
 import org.lwjgl.opengl.GL14
-import org.polyfrost.polyblur.client.blur.FrameClock
-import org.polyfrost.polyblur.mixin.client.PostChainAccessor
-*///?}
+*///?} else {
+import com.mojang.blaze3d.pipeline.TextureTarget
+import net.minecraft.client.Minecraft
+//?}
 
 //? if =1.8.9 {
 /*object PhosphorBlur {
@@ -33,7 +30,10 @@ import org.polyfrost.polyblur.mixin.client.PostChainAccessor
         get() = PhosphorFeedback.of(phosphorMode, PolyBlurConfig.strength)
 
     @JvmStatic
-    fun render(renderTarget: RenderTarget) {
+    fun render(renderTarget: RenderTarget) = render(renderTarget, currentStrength, false)
+
+    @JvmStatic
+    fun render(renderTarget: RenderTarget, strength: Float, handOnly: Boolean) {
         val width = renderTarget.viewWidth
         val height = renderTarget.viewHeight
         val resized = previous.let { it == null || it.viewWidth != width || it.viewHeight != height }
@@ -46,13 +46,13 @@ import org.polyfrost.polyblur.mixin.client.PostChainAccessor
         lastFrame = FrameClock.frame
 
         renderTarget.bindWrite(true)
-        blendPrevious(prev, if (continuous) currentStrength.coerceIn(0f, 0.99f) else 0f)
+        blendPrevious(prev, if (continuous) strength.coerceIn(0f, 0.99f) else 0f, handOnly)
         GlStateManager.bindTexture(prev.colorTextureId)
         GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, width, height)
     }
 
-    // also runs on restart frames with no feedback, so main always ends up with alpha 1 like the post chain left it
-    private fun blendPrevious(prev: RenderTarget, feedback: Float) {
+    // also runs on restart frames with no feedback, so main ends up with alpha 1 wherever this draws, like the post chain left it
+    private fun blendPrevious(prev: RenderTarget, feedback: Float, handOnly: Boolean) {
         for (unit in MAX_SAMPLER_UNIT downTo 1) {
             GlStateManager.activeTexture(GLX.GL_TEXTURE0 + unit)
             GlStateManager.disableTexture()
@@ -61,7 +61,12 @@ import org.polyfrost.polyblur.mixin.client.PostChainAccessor
         GlStateManager.enableTexture()
         GlStateManager.bindTexture(prev.colorTextureId)
         GlStateManager.colorMask(true, true, true, true)
-        GlStateManager.disableDepthTest()
+        if (handOnly) {
+            GlStateManager.enableDepthTest()
+            GlStateManager.depthFunc(GL11.GL_GREATER)
+        } else {
+            GlStateManager.disableDepthTest()
+        }
         GlStateManager.depthMask(false)
         GlStateManager.disableAlphaTest()
         GlStateManager.disableLighting()
@@ -92,10 +97,10 @@ import org.polyfrost.polyblur.mixin.client.PostChainAccessor
         }
 
         GL11.glBegin(GL11.GL_QUADS)
-        GL11.glTexCoord2f(0f, 0f); GL11.glVertex2f(-1f, -1f)
-        GL11.glTexCoord2f(1f, 0f); GL11.glVertex2f(1f, -1f)
-        GL11.glTexCoord2f(1f, 1f); GL11.glVertex2f(1f, 1f)
-        GL11.glTexCoord2f(0f, 1f); GL11.glVertex2f(-1f, 1f)
+        GL11.glTexCoord2f(0f, 0f); GL11.glVertex3f(-1f, -1f, 1f)
+        GL11.glTexCoord2f(1f, 0f); GL11.glVertex3f(1f, -1f, 1f)
+        GL11.glTexCoord2f(1f, 1f); GL11.glVertex3f(1f, 1f, 1f)
+        GL11.glTexCoord2f(0f, 1f); GL11.glVertex3f(-1f, 1f, 1f)
         GL11.glEnd()
 
         for (mode in MATRIX_MODES.reversedArray()) {
@@ -112,6 +117,7 @@ import org.polyfrost.polyblur.mixin.client.PostChainAccessor
         GlStateManager.disableBlend()
         GlStateManager.enableAlphaTest()
         GlStateManager.depthMask(true)
+        GlStateManager.depthFunc(GL11.GL_LEQUAL)
         GlStateManager.enableDepthTest()
         GlStateManager.colorMask(true, true, true, true)
     }
@@ -120,12 +126,10 @@ import org.polyfrost.polyblur.mixin.client.PostChainAccessor
 }
 *///?} else {
 object PhosphorBlur {
-    private val logger = LogManager.getLogger(PhosphorBlur::class.java)
-    private val shaderLocation = location("minecraft", "shaders/post/phosphor_motion_blur.json")
-
-    private var postChain: PostChain? = null
-    private var prevWidth = -1
-    private var prevHeight = -1
+    private var historyA: TextureTarget? = null
+    private var historyB: TextureTarget? = null
+    private var lastFrame = -1L
+    private var writeA = false
 
     @JvmStatic
     val phosphorMode: Int
@@ -137,67 +141,39 @@ object PhosphorBlur {
 
     @JvmStatic
     fun render(renderTarget: RenderTarget) {
-        val shader = getPostChain(renderTarget) ?: return
-        shader.setUniform("BlendFactor", currentStrength)
-        shader.setUniform("Mode", phosphorMode.toFloat())
-        shader.process(0f)
-    }
-
-    private fun getPostChain(renderTarget: RenderTarget): PostChain? {
-        if (postChain != null && renderTarget.viewWidth == prevWidth && renderTarget.viewHeight == prevHeight) {
-            return postChain
+        val program = LegacyProgram.get("phosphor_motion_blur") ?: return
+        val resized = historyA.let { it == null || it.width != renderTarget.width || it.height != renderTarget.height }
+        if (resized) {
+            historyA?.destroyBuffers()
+            historyB?.destroyBuffers()
+            historyA = TextureTarget(renderTarget.width, renderTarget.height, false, Minecraft.ON_OSX)
+            historyB = TextureTarget(renderTarget.width, renderTarget.height, false, Minecraft.ON_OSX)
         }
+        val continuous = !resized && FrameClock.frame - lastFrame in 0..1
+        lastFrame = FrameClock.frame
 
-        postChain?.close()
-        postChain = null
+        val output = (if (writeA) historyA else historyB) ?: return
+        val previous = (if (writeA) historyB else historyA) ?: return
+        writeA = !writeA
 
-        return try {
-            val minecraft = Minecraft.getInstance()
-            PostChain(minecraft.textureManager, minecraft.resourceManager, renderTarget, shaderLocation).also {
-                it.resize(renderTarget.viewWidth, renderTarget.viewHeight)
-                postChain = it
-                prevWidth = renderTarget.viewWidth
-                prevHeight = renderTarget.viewHeight
-            }
-        } catch (e: IOException) {
-            logger.error("Could not load motion blur", e)
-            null
-        } catch (e: JsonSyntaxException) {
-            logger.error("Could not parse motion blur", e)
-            null
-        }
+        program.sampler("DiffuseSampler", renderTarget.colorTextureId)
+        program.sampler("PrevSampler", previous.colorTextureId)
+        program.uniform("BlendFactor").set(if (continuous) currentStrength else 0f)
+        program.uniform("Mode").set(phosphorMode.toFloat())
+
+        LegacyPassState.begin()
+        output.bindWrite(true)
+        program.apply()
+        LegacyQuad.draw()
+        program.clear()
+        LegacyBlit.blit(output, renderTarget)
+        LegacyPassState.end(renderTarget)
     }
 }
 //?}
 
 //? if =1.8.9 {
-/*fun PostChain.setUniform(name: String, value: Float) {
-    for (pass in (this as PostChainAccessor).passes) {
-        pass.effect.getUniform(name)?.set(value)
-    }
-}
-
-private const val MAX_SAMPLER_UNIT = 2
-
-fun PostChain.processLegacy(passes: IntRange? = null) {
-    GlStateManager.matrixMode(GL11.GL_TEXTURE)
-    GlStateManager.pushMatrix()
-    GlStateManager.loadIdentity()
-    if (passes == null) process(0f) else (this as PostChainAccessor).passes.slice(passes).forEach { it.process(0f) }
-    GlStateManager.popMatrix()
-    GlStateManager.matrixMode(GL11.GL_MODELVIEW)
-    for (unit in MAX_SAMPLER_UNIT downTo 1) {
-        GlStateManager.activeTexture(GLX.GL_TEXTURE0 + unit)
-        GlStateManager.disableTexture()
-    }
-    GlStateManager.activeTexture(GLX.GL_TEXTURE0)
-    GlStateManager.enableTexture()
-    GlStateManager.color4f(1f, 1f, 1f, 1f)
-    GlStateManager.disableBlend()
-    GlStateManager.enableDepthTest()
-    GlStateManager.enableAlphaTest()
-    Minecraft.getInstance().renderTarget.bindWrite(true)
-}
+/*private const val MAX_SAMPLER_UNIT = 2
 *///?}
 *///?}
 
