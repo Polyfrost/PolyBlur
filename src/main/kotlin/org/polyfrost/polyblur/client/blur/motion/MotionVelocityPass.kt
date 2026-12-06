@@ -30,7 +30,6 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState
 //?} else
 //import com.mojang.blaze3d.platform.DepthTestFunction
 
-//? if >=1.21.11
 import org.polyfrost.polyblur.client.blur.phosphor.BlurSampler
 
 object MotionVelocityPass {
@@ -48,12 +47,7 @@ object MotionVelocityPass {
     private val pipeline by lazy {
         RenderPipeline.builder()
             .withLocation(location(PolyBlurConstants.ID, "motion_velocity_pipeline"))
-            //? if >=1.21.10 {
             .withVertexShader("core/screenquad")
-            //?}
-            //? if <1.21.10 {
-            /*.withVertexShader(location(PolyBlurConstants.ID, "core/fullscreen_quad"))
-            *///?}
             .withFragmentShader(location(PolyBlurConstants.ID, "post/motion_velocity"))
             //? if >=26.2 {
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
@@ -74,9 +68,6 @@ object MotionVelocityPass {
             //?}
             //? if >=1.21.10 && <26.2 {
             /*.withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
-            *///?}
-            //? if <1.21.10 {
-            /*.withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
             *///?}
             //? if >=26.1 && <26.2 {
             /*.withColorTargetState(ColorTargetState.DEFAULT)
@@ -145,12 +136,9 @@ object MotionVelocityPass {
             //? if >=26.3 {
             renderPass.setUniform("DepthSampler", mainTarget.getDepthTextureView()!!, BlurSampler.linearClamp)
             renderPass.setUniform("HistorySampler", histTarget.getColorTextureView()!!, BlurSampler.linearClamp)
-            //?} elif >=1.21.11 {
+            //?} else {
             /*renderPass.bindTexture("DepthSampler", mainTarget.getDepthTextureView()!!, BlurSampler.linearClamp)
             renderPass.bindTexture("HistorySampler", histTarget.getColorTextureView()!!, BlurSampler.linearClamp)
-            *///?} else {
-            /*renderPass.bindSampler("DepthSampler", mainTarget.getDepthTextureView()!!)
-            renderPass.bindSampler("HistorySampler", histTarget.getColorTextureView()!!)
             *///?}
             renderPass.setUniform("VelocityConfig", MotionVelocityUniforms.buffer)
             FullscreenPass.draw(renderPass)

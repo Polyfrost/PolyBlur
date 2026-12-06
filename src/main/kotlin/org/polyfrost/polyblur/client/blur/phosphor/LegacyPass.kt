@@ -17,12 +17,6 @@ import net.minecraft.client.renderer.EffectInstance
 import org.apache.logging.log4j.LogManager
 import java.io.IOException
 *///?}
-//? if =1.21.4 {
-/*import net.minecraft.client.renderer.CompiledShaderProgram
-import net.minecraft.client.renderer.ShaderDefines
-import net.minecraft.client.renderer.ShaderProgram
-import org.polyfrost.polyblur.PolyBlurConstants
-*///?}
 
 //? if >1.8.9 && <1.21.5 {
 /*// clip space quad matching the polyblur fullscreen quad vertex shader
@@ -83,32 +77,6 @@ object LegacyPassState {
 
             cache[name] = program
             return program
-        }
-    }
-}
-*///?}
-
-//? if =1.21.4 {
-/*class LegacyProgram private constructor(private val program: CompiledShaderProgram) {
-    fun sampler(name: String, textureId: Int) = program.bindSampler(name, textureId)
-
-    fun uniform(name: String): AbstractUniform = program.safeGetUniform(name)
-
-    fun apply() = program.apply()
-
-    fun clear() = program.clear()
-
-    companion object {
-        // the shader manager drops its compiled programs on every resource reload, so the lookup is not cached
-        fun get(name: String): LegacyProgram? {
-            val shader = Minecraft.getInstance().shaderManager.getProgram(
-                ShaderProgram(
-                    location(PolyBlurConstants.ID, "post/" + name + "_legacy"),
-                    DefaultVertexFormat.POSITION,
-                    ShaderDefines.EMPTY
-                )
-            ) ?: return null
-            return LegacyProgram(shader)
         }
     }
 }

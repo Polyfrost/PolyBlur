@@ -30,11 +30,7 @@ object FullscreenQuad {
         builder.addVertex(-1f, 1f, 0f)
 
         builder.buildOrThrow().use { mesh ->
-            //? if =1.21.5 {
-            /*DefaultVertexFormat.POSITION.uploadImmediateVertexBuffer(mesh.vertexBuffer())
-            *///?} else {
             RenderSystem.getDevice().createBuffer({ "PolyBlur fullscreen quad" }, GpuBuffer.USAGE_VERTEX, mesh.vertexBuffer())
-            //?}
         }
     }
 }
