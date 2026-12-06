@@ -68,19 +68,6 @@ public class Mixin_ApplyPhosphorBlur {
                     target = "Lnet/minecraft/client/renderer/GameRenderer;renderLevel(Lnet/minecraft/client/DeltaTracker;)V",
                     shift = At.Shift.AFTER
             )
-            *///?} elif =1.21.4 {
-            /*at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/GameRenderer;renderLevel(Lnet/minecraft/client/DeltaTracker;)V",
-                    shift = At.Shift.AFTER
-            )
-            *///?} elif >=1.21.5 && <1.21.8 {
-            /*at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/GuiGraphics;flush()V",
-                    ordinal = 1,
-                    shift = At.Shift.AFTER
-            )
             *///?} elif >=26.1 {
             at = @At(
                     value = "INVOKE",
@@ -130,19 +117,6 @@ public class Mixin_ApplyPhosphorBlur {
         } else if (blurHand) {
             MotionBlur.render(target);
         }
-        *///?} elif =1.21.4 {
-        /*RenderTarget target = this.minecraft.getMainRenderTarget();
-        // hybrid falls back to phosphor over the whole frame here, so it always covers the hand
-        boolean blurHand = PolyBlurConfig.INSTANCE.getBlurType() == 2 || PolyBlurConfig.INSTANCE.getBlurHand();
-        if (!useMotion) {
-            if (blurHand) PhosphorBlur.render(target, this.resourcePool);
-        } else if (BlurSettings.getVelocityBuffer()) {
-            if (blurHand && !WorldCamera.INSTANCE.getVelocitySettled()) MotionBlurReproject.render(target);
-        } else if (blurHand) {
-            MotionBlur.render(target, this.resourcePool);
-        }
-        *///?} elif =1.21.5 {
-        /*if (useMotion && !BlurSettings.getVelocityBuffer()) MotionBlur.render(this.minecraft.getMainRenderTarget(), this.resourcePool);
         *///?}
     }
 
@@ -186,12 +160,10 @@ public class Mixin_ApplyPhosphorBlur {
             }
             return;
         }
-        //? if >1.21.5 {
         if (blurType == 2) {
             HybridHandPhosphor.render(target);
             return;
         }
-        //?}
         if (blurType != 1) return;
         if (!PolyBlurConfig.INSTANCE.getBlurHand()) return;
         if (BlurSettings.getVelocityBuffer()) {
@@ -199,11 +171,9 @@ public class Mixin_ApplyPhosphorBlur {
                 MotionBlurReproject.render(target);
             }
         }
-        //? if >1.21.5 {
         else {
             MotionBlur.render(target, this.resourcePool);
         }
-        //?}
     }
     //?}
 
@@ -214,7 +184,6 @@ public class Mixin_ApplyPhosphorBlur {
     //?} else {
     /*private void polyblur$stashResourcePool(DeltaTracker deltaTracker, boolean tick, CallbackInfo ci) {
     *///?}
-        //? if >1.21.5
         if (PolyBlurConfig.INSTANCE.isEnabled()) BlurPrewarm.run();
         ResourcePoolHolder.INSTANCE.setPool(this.resourcePool);
         //? if >=26.2 {

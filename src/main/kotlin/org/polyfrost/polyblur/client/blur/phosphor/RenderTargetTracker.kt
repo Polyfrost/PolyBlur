@@ -1,116 +1,5 @@
 package org.polyfrost.polyblur.client.blur.phosphor
 
-//? if =1.21.5 {
-/*import com.mojang.blaze3d.pipeline.RenderTarget
-import com.mojang.blaze3d.platform.DepthTestFunction
-import com.mojang.blaze3d.resource.RenderTargetDescriptor
-import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.renderpearl.api.pipeline.RenderPipeline
-import com.mojang.renderpearl.api.vertex.VertexFormat
-import java.util.OptionalInt
-
-object RenderTargetTracker {
-    private val pipeline = RenderPipeline.builder()
-        .withLocation("polyblur_previous_frame_tracker")
-        .withVertexShader("core/blit_screen")
-        .withFragmentShader("core/blit_screen")
-        .withSampler("InSampler")
-        .withDepthWrite(false)
-        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-        .withColorWrite(true, true)
-        .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
-        .build()
-
-    private var framebufferFactory: RenderTargetDescriptor? = null
-    private var prevWidth = -1
-    private var prevHeight = -1
-    private var internalPrevTarget: RenderTarget? = null
-
-    val prevTarget: RenderTarget?
-        get() = internalPrevTarget?.takeIf { it.viewWidth == prevWidth && it.viewHeight == prevHeight }
-
-    fun captureIntoPrevious(sourceTarget: RenderTarget) {
-        RenderSystem.assertOnRenderThread()
-
-        updateSize(sourceTarget.viewWidth, sourceTarget.viewHeight)
-        val currentTarget = prevTarget ?: return
-        blit(sourceTarget, currentTarget)
-    }
-
-    fun isAttachmentInSync(target: RenderTarget): Boolean {
-        val texture = target.getColorTexture() ?: return false
-        return !texture.isClosed() &&
-            texture.getWidth(0) == target.width &&
-            texture.getHeight(0) == target.height
-    }
-
-    private fun updateSize(width: Int, height: Int) {
-        if (width == prevWidth && height == prevHeight && internalPrevTarget != null) {
-            return
-        }
-
-        if (framebufferFactory == null || framebufferFactory?.width != width || framebufferFactory?.height != height) {
-            framebufferFactory = RenderTargetDescriptor(width, height, false, 0)
-        }
-
-        free()
-        internalPrevTarget = framebufferFactory?.allocate()
-        prevWidth = width
-        prevHeight = height
-    }
-
-    private fun free() {
-        internalPrevTarget?.let { framebufferFactory?.free(it) }
-        internalPrevTarget = null
-        prevWidth = -1
-        prevHeight = -1
-    }
-
-    fun blit(srcTarget: RenderTarget, dstTarget: RenderTarget): Boolean {
-        RenderSystem.assertOnRenderThread()
-
-        val srcTexture = srcTarget.getColorTexture()
-        val dstTexture = dstTarget.getColorTexture()
-
-        if (srcTexture == null || dstTexture == null || srcTexture.isClosed() || dstTexture.isClosed()) {
-            return false
-        }
-
-        val plan = planBlit(
-            srcWidth = srcTarget.width,
-            srcHeight = srcTarget.height,
-            srcTextureWidth = srcTexture.getWidth(0),
-            srcTextureHeight = srcTexture.getHeight(0),
-            dstWidth = dstTarget.width,
-            dstHeight = dstTarget.height,
-            dstTextureWidth = dstTexture.getWidth(0),
-            dstTextureHeight = dstTexture.getHeight(0),
-        )
-
-        if (plan == BlitPlan.SKIP) {
-            return false
-        }
-
-        val autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS)
-        val indexBuffer = autoStorageIndexBuffer.getBuffer(6)
-        val vertexBuffer = FullscreenQuad.vertexBuffer
-
-        RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-            dstTexture,
-            OptionalInt.empty()
-        ).use { renderPass ->
-            renderPass.setPipeline(pipeline)
-            renderPass.setVertexBuffer(0, vertexBuffer)
-            renderPass.setIndexBuffer(indexBuffer, autoStorageIndexBuffer.type())
-            renderPass.bindSampler("InSampler", srcTexture)
-            renderPass.drawIndexed(0, 6)
-        }
-        return true
-    }
-}
-*///?}
-
 //? if >1.21.5 {
 import com.mojang.blaze3d.pipeline.RenderTarget
 import com.mojang.blaze3d.resource.RenderTargetDescriptor
@@ -141,12 +30,7 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState
 object RenderTargetTracker {
     private val pipeline = RenderPipeline.builder()
         .withLocation(location("polyblur", "previous_frame_tracker"))
-        //? if >=1.21.10 {
         .withVertexShader("core/screenquad")
-        //?}
-        //? if <1.21.10 {
-        /*.withVertexShader(location("polyblur", "core/fullscreen_quad"))
-        *///?}
         .withFragmentShader("core/blit_screen")
         //? if >=26.2 {
         .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
@@ -164,9 +48,6 @@ object RenderTargetTracker {
         //?}
         //? if >=1.21.10 && <26.2 {
         /*.withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
-        *///?}
-        //? if <1.21.10 {
-        /*.withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
         *///?}
         //? if >=26.1 && <26.2 {
         /*.withColorTargetState(ColorTargetState.DEFAULT)
@@ -351,10 +232,8 @@ object RenderTargetTracker {
             *///?}
             //? if >=26.3 {
             renderPass.setUniform("InSampler", srcView, BlurSampler.linearClamp)
-            //?} elif >=1.21.11 {
+            //?} else {
             /*renderPass.bindTexture("InSampler", srcView, BlurSampler.linearClamp)
-            *///?} else {
-            /*renderPass.bindSampler("InSampler", srcView)
             *///?}
             FullscreenPass.draw(renderPass)
         }
