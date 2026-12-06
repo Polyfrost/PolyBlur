@@ -166,24 +166,13 @@ object HybridHandPhosphor {
 //? if =1.8.9 {
 /*import com.mojang.blaze3d.pipeline.RenderTarget
 import org.polyfrost.polyblur.client.PolyBlurConfig
-import org.polyfrost.polyblur.client.blur.FrameClock
 import org.polyfrost.polyblur.client.blur.PhosphorFeedback
 
 object HybridHandPhosphor {
-    private var handDepthFrame = -1L
-
     private val handStrength: Float
         get() = PhosphorFeedback.of(PhosphorBlur.phosphorMode, PolyBlurConfig.handBlurStrength)
 
     @JvmStatic
-    fun markHandDepth() {
-        handDepthFrame = FrameClock.frame
-    }
-
-    @JvmStatic
-    fun render(renderTarget: RenderTarget) {
-        if (handDepthFrame != FrameClock.frame) return
-        PhosphorBlur.render(renderTarget, handStrength, true)
-    }
+    fun render(renderTarget: RenderTarget) = PhosphorBlur.render(renderTarget, handStrength, true)
 }
 *///?}

@@ -20,6 +20,7 @@ import net.minecraft.client.Minecraft
 /*object PhosphorBlur {
     private var previous: RenderTarget? = null
     private var lastFrame = -1L
+    private var lastHandOnly = false
 
     @JvmStatic
     val phosphorMode: Int
@@ -42,8 +43,9 @@ import net.minecraft.client.Minecraft
             previous = RenderTarget(width, height, false)
         }
         val prev = previous!!
-        val continuous = !resized && FrameClock.frame - lastFrame in 0..1
+        val continuous = !resized && handOnly == lastHandOnly && FrameClock.frame - lastFrame in 0..1
         lastFrame = FrameClock.frame
+        lastHandOnly = handOnly
 
         renderTarget.bindWrite(true)
         blendPrevious(prev, if (continuous) strength.coerceIn(0f, 0.99f) else 0f, handOnly)
