@@ -128,7 +128,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LevelRenderer.class)
 public class Mixin_CaptureWorldMatrices {
     //? if =1.8.9 {
-    /*// after the profiler swap so mods drawing at the end of the world, like custom block highlight, still get world depth and land in the world snapshot
+    /*// after the profiler swap so mods drawing at the end of the world, like custom block highlight, still get world depth and the world blur
     @Inject(method = "render(IFJ)V", at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiler/Profiler;swap(Ljava/lang/String;)V", args = "ldc=hand", shift = At.Shift.AFTER))
     private void polyblur$renderWorldBlur(int anaglyphRenderPass, float tickDelta, long renderTimeLimit, CallbackInfo ci) {
         if (!PolyBlurConfig.INSTANCE.isEnabled() || !GLX.usePostProcess) {
@@ -138,7 +138,6 @@ public class Mixin_CaptureWorldMatrices {
         RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
         if (PolyBlurConfig.INSTANCE.getBlurType() == 2) {
             MotionBlur.render(target);
-            HybridHandPhosphor.snapshotWorld(target);
             return;
         }
 
@@ -150,6 +149,13 @@ public class Mixin_CaptureWorldMatrices {
             MotionBlur.render(target);
         } else {
             PhosphorBlur.render(target);
+        }
+    }
+
+    @Inject(method = "renderItemInHand(FI)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/platform/GlStateManager;popMatrix()V", shift = At.Shift.AFTER))
+    private void polyblur$renderHybridHandBlur(float tickDelta, int anaglyphRenderPass, CallbackInfo ci) {
+        if (PolyBlurConfig.INSTANCE.isEnabled() && GLX.usePostProcess && PolyBlurConfig.INSTANCE.getBlurType() == 2) {
+            HybridHandPhosphor.render(Minecraft.getInstance().getMainRenderTarget());
         }
     }
     *///?}

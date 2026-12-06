@@ -359,7 +359,6 @@ tasks {
             }
         } else {
             exclude("assets/minecraft/shaders/program/*_glsl120.fsh")
-            exclude("assets/minecraft/shaders/**/phosphor_hand.json")
             if (mcversion != "1.21.1") {
                 exclude("assets/minecraft/shaders/**")
             }
