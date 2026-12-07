@@ -58,7 +58,7 @@ object MotionVelocity {
         val pitch = camera.xRot
         *///?} else {
         /*val yaw = camera.cameraYaw
-        val pitch = camera.cameraPitch
+        val pitch = if (mc.options.perspective == 2) -camera.cameraPitch else camera.cameraPitch
         *///?}
 
         intensity = (PolyBlurConfig.strength / 10f) * MAX_BLUR
