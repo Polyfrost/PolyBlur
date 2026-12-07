@@ -20,7 +20,7 @@ object PolyBlurConfig : KtConfig(
         options = arrayOf("Weighted Max", "Linear Mix", "Alpha Decay", "Natural"),
         def = 2,
         name = "Phosphor Mode",
-        description = "How each frame blends with the last one. Natural blends recent frames over a fixed time, so it looks the same at any FPS."
+        description = "How each frame blends with the last one. Changes how the trail looks and how long it sticks around. Natural looks the same at any FPS."
     )
     var strength by slider(
         min = 1f,
