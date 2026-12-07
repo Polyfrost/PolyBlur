@@ -30,6 +30,8 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState
 //?} else
 //import com.mojang.blaze3d.platform.DepthTestFunction
 
+//? if >=26.4-alpha
+//import net.minecraft.client.renderer.RenderPassLayouts
 import org.polyfrost.polyblur.client.blur.phosphor.BlurSampler
 
 object MotionVelocityPass {
@@ -120,6 +122,8 @@ object MotionVelocityPass {
         // the main target is always allocated with depth, and the velocity targets with color
         RenderSystem.getDevice().createCommandEncoder().createRenderPass(
             { "PolyBlur/MotionVelocity" },
+            //? if >=26.4-alpha
+            //RenderPassLayouts.COLOR_ONLY,
             velTarget.getColorTextureView()!!,
             //? if >=26.2 {
             Optional.empty()
@@ -129,6 +133,7 @@ object MotionVelocityPass {
             *///?}
         ).use { renderPass ->
             //? if >=26.3 {
+            //~ if >=26.4-alpha '(pipeline)' -> '(pipeline, renderPass.activeSubpass())'
             renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline))
             //?} else {
             /*renderPass.setPipeline(pipeline)

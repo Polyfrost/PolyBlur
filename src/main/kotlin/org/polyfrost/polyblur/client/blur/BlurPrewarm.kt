@@ -11,6 +11,9 @@ import org.polyfrost.polyblur.client.blur.phosphor.HybridHandPhosphor
 import org.polyfrost.polyblur.client.blur.phosphor.PhosphorBlur
 import org.polyfrost.polyblur.client.blur.phosphor.RenderTargetTracker
 
+//? if >=26.4-alpha
+//import net.minecraft.client.renderer.RenderPassLayouts
+
 object BlurPrewarm {
     private val logger = LogManager.getLogger("PolyBlur")
     private var done = false
@@ -41,6 +44,8 @@ object BlurPrewarm {
 
     internal fun compile(pipeline: RenderPipeline): Boolean =
         //? if >=26.3 {
+        // every PolyBlur pass draws into a single RGBA8 colour attachment
+        //~ if >=26.4-alpha '(pipeline)' -> '(pipeline, RenderPassLayouts.COLOR_ONLY.subpass(0))'
         RenderSystem.getCompiledPipelineNullable(pipeline) != null
         //?} else {
         /*RenderSystem.getDevice().precompilePipeline(pipeline).isValid()
