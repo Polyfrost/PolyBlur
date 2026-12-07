@@ -20,6 +20,7 @@ layout(location = 0) out vec4 fragColor;
 layout(std140) uniform BlurConfig {
     float Strength;
     float Mode;
+    float WorldStrength;
 };
 
 void main() {
@@ -30,7 +31,8 @@ void main() {
     float diff = length(curr.rgb - world.rgb);
     float mask = smoothstep(0.003, 0.02, diff);
 
-    float feedback = clamp(Strength, 0.0, 0.99);
+    bool stillBlur = WorldStrength > 0.0;
+    float feedback = clamp(stillBlur ? mix(WorldStrength, Strength, mask) : Strength, 0.0, 0.99);
 
     vec3 phosphor;
     if (Mode < 0.5) {
@@ -41,9 +43,9 @@ void main() {
         phosphor = mix(curr.rgb, prev.rgb, feedback);
     } else {
         // alpha decay
-        float a = max(0.0, min(prev.a - 0.325, prev.a * feedback * 0.95));
+        float a = feedback;
         phosphor = prev.rgb * a + curr.rgb * (1.0 - a);
     }
 
-    fragColor = vec4(mix(world.rgb, phosphor, mask), 1.0);
+    fragColor = vec4(stillBlur ? phosphor : mix(world.rgb, phosphor, mask), 1.0);
 }

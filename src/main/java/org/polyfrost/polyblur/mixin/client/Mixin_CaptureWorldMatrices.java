@@ -98,6 +98,7 @@ public class Mixin_CaptureWorldMatrices {
         RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
         if (PolyBlurConfig.INSTANCE.getBlurType() == 2) {
             MotionBlur.render(target);
+            if (PolyBlurConfig.INSTANCE.getStillBlur()) PhosphorBlur.render(target);
             HybridHandPhosphor.snapshotWorld(target);
             return;
         }
@@ -108,6 +109,7 @@ public class Mixin_CaptureWorldMatrices {
 
         if (PolyBlurConfig.INSTANCE.getBlurType() == 1) {
             MotionBlur.render(target);
+            if (PolyBlurConfig.INSTANCE.getStillBlur()) PhosphorBlur.render(target);
         } else {
             PhosphorBlur.render(target);
         }
@@ -149,6 +151,7 @@ public class Mixin_CaptureWorldMatrices {
         } else if (!blurHand) {
             MotionBlur.render(target);
         }
+        if (!blurHand && PolyBlurConfig.INSTANCE.getStillBlur()) PhosphorBlur.render(target);
     }
     *///?}
 
@@ -281,6 +284,10 @@ public class Mixin_CaptureWorldMatrices {
                     MotionBlur.render(Minecraft.getInstance().getMainRenderTarget(), pool);
                 }
             }
+            CrossFrameResourcePool stillPool = ResourcePoolHolder.INSTANCE.getPool();
+            if (PolyBlurConfig.INSTANCE.getStillBlur() && stillPool != null) {
+                PhosphorBlur.render(Minecraft.getInstance().getMainRenderTarget(), stillPool);
+            }
         }
     }
     *///?}
@@ -343,6 +350,10 @@ public class Mixin_CaptureWorldMatrices {
                 if (pool != null) {
                     MotionBlur.render(mainTarget, pool);
                 }
+            }
+            CrossFrameResourcePool stillPool = ResourcePoolHolder.INSTANCE.getPool();
+            if (PolyBlurConfig.INSTANCE.getStillBlur() && stillPool != null) {
+                PhosphorBlur.render(mainTarget, stillPool);
             }
         }
     }

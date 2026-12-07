@@ -36,6 +36,18 @@ object PolyBlurConfig : KtConfig(
         name = "Hand Blur Strength",
         description = "How strong the blur is on your held item in Hybrid mode."
     )
+    var stillBlur by switch(
+        def = false,
+        name = "Still Blur",
+        description = "Also smears old frames over the Unity blur, so moving things still blur while your camera stands still."
+    )
+    var stillBlurStrength by slider(
+        min = 1f,
+        max = 10f,
+        def = 3f,
+        name = "Still Blur Strength",
+        description = "How long the Still Blur trail lasts."
+    )
     var motionBlurSamples by slider(
         min = 4f,
         max = 32f,
@@ -61,9 +73,16 @@ object PolyBlurConfig : KtConfig(
     )
 
     init {
-        hideIf(::phosphorMode) { blurType != 0 && blurType != 2 }
+        hideIf(::phosphorMode) { blurType == 1 && !stillBlur }
         hideIf(::blurHand) { blurType == 2 }
         hideIf(::handBlurStrength) { blurType != 2 }
+        //? if =1.21.1 {
+        /*hideIf(::stillBlur) { blurType != 1 }
+        hideIf(::stillBlurStrength) { blurType != 1 || !stillBlur }
+        *///?} else {
+        hideIf(::stillBlur) { blurType == 0 }
+        hideIf(::stillBlurStrength) { blurType == 0 || !stillBlur }
+        //?}
         //? if =1.8.9 {
         /*hideIf(::velocityBuffer) { true }
         hideIf(::translationParallax) { true }

@@ -105,7 +105,8 @@ object HybridHandPhosphor {
             return
         }
 
-        PhosphorBlurUniforms.upload(handStrength, PhosphorBlur.phosphorMode.toFloat())
+        val worldStrength = if (PolyBlurConfig.stillBlur) PhosphorFeedback.world else 0f
+        PhosphorBlurUniforms.upload(handStrength, PhosphorBlur.phosphorMode.toFloat(), worldStrength)
 
         val tempTarget = RenderTargetTracker.writeTarget ?: return
 

@@ -6,7 +6,7 @@ import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.renderpearl.api.buffers.GpuBuffer
 
 object PhosphorBlurUniforms {
-    private val blockSize = Std140SizeCalculator().putFloat().putFloat().get()
+    private val blockSize = Std140SizeCalculator().putFloat().putFloat().putFloat().get()
     private val device get() = RenderSystem.getDevice()
 
     val buffer: GpuBuffer by lazy {
@@ -17,14 +17,14 @@ object PhosphorBlurUniforms {
         )
     }
 
-    fun upload(strength: Float, mode: Float) {
+    fun upload(strength: Float, mode: Float, worldStrength: Float = 0f) {
         //? if >=26.2 {
         buffer.map(false, true).use { mapped ->
-            mapped.data().putFloat(strength).putFloat(mode)
+            mapped.data().putFloat(strength).putFloat(mode).putFloat(worldStrength)
         }
         //?} else {
         /*device.createCommandEncoder().mapBuffer(buffer, false, true).use { mapped ->
-            mapped.data().putFloat(strength).putFloat(mode)
+            mapped.data().putFloat(strength).putFloat(mode).putFloat(worldStrength)
         }
         *///?}
     }
