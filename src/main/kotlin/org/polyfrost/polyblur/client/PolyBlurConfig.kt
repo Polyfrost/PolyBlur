@@ -17,10 +17,10 @@ object PolyBlurConfig : KtConfig(
         description = "Phosphor smears old frames together. Unity blurs along camera movement. Hybrid uses Unity for the world and Phosphor for your hand."
     )
     var phosphorMode by dropdown(
-        options = arrayOf("Weighted Max", "Linear Mix", "Alpha Decay", "Natural"),
+        options = arrayOf("Weighted Max", "Linear Mix", "Alpha Decay"),
         def = 2,
         name = "Phosphor Mode",
-        description = "How each frame blends with the last one. Changes how the trail looks and how long it sticks around. Natural looks the same at any FPS."
+        description = "How each frame blends with the last one. Changes how the trail looks and how long it sticks around."
     )
     var strength by slider(
         min = 1f,
@@ -54,6 +54,11 @@ object PolyBlurConfig : KtConfig(
         name = "Translation Parallax",
         description = "Also blurs when you walk around, not only when you turn the camera."
     )
+    var naturalShutter by switch(
+        def = false,
+        name = "Natural",
+        description = "Blurs over one monitor refresh, like the Natural Motion Blur mod. Longer trails that look the same at any FPS."
+    )
     var blurHand by switch(
         def = true,
         name = "Blur Hand",
@@ -62,6 +67,7 @@ object PolyBlurConfig : KtConfig(
 
     init {
         hideIf(::phosphorMode) { blurType != 0 && blurType != 2 }
+        hideIf(::naturalShutter) { blurType == 0 }
         hideIf(::blurHand) { blurType == 2 }
         hideIf(::handBlurStrength) { blurType != 2 }
         //? if =1.8.9 {

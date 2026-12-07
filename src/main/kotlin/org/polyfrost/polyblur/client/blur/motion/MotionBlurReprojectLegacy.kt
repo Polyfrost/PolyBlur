@@ -24,7 +24,7 @@ object MotionBlurReproject {
         LegacyScratchTarget.updateSize(renderTarget.width, renderTarget.height)
         val tempTarget = LegacyScratchTarget.target ?: return false
 
-        val intensity = (PolyBlurConfig.strength / 10f) * MAX_BLUR
+        val intensity = MotionVelocity.blurCap(MAX_BLUR)
 
         program.sampler("DiffuseSampler", renderTarget.colorTextureId)
         program.sampler("VelocitySampler", velTarget.colorTextureId)
