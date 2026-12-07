@@ -4,8 +4,9 @@ import net.minecraft.client.Minecraft
 import net.minecraft.util.Mth
 import org.polyfrost.polyblur.client.PolyBlurConfig
 import org.polyfrost.polyblur.client.blur.FrameClock
-import kotlin.math.hypot
-import kotlin.math.min
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.tan
 
 object MotionVelocity {
     /** max smear half length in UV units at full strength */
@@ -21,19 +22,23 @@ object MotionVelocity {
     private var prevYaw = Float.NaN
     private var prevPitch = Float.NaN
 
-    var velX = 0f
+    val reproj = floatArrayOf(1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f)
+
+    var velScale = 0f
         private set
-    var velY = 0f
+    var intensity = 0f
         private set
-    var samples = 4f
+    var maxSamples = 4f
         private set
+    val sampleScale: Float
+        get() = (maxSamples - 4f) / MAX_BLUR
 
     fun reset() {
         prevYaw = Float.NaN
         prevPitch = Float.NaN
-        velX = 0f
-        velY = 0f
-        samples = 4f
+        reproj.fill(0f)
+        reproj[0] = 1f; reproj[4] = 1f; reproj[8] = 1f
+        velScale = 0f
     }
 
     fun update(width: Int, height: Int) {
@@ -56,17 +61,19 @@ object MotionVelocity {
         val pitch = camera.cameraPitch
         *///?}
 
+        intensity = (PolyBlurConfig.strength / 10f) * MAX_BLUR
+        maxSamples = PolyBlurConfig.motionBlurSamples
+
         if (prevYaw.isNaN()) {
+            reset()
             prevYaw = yaw
             prevPitch = pitch
-            velX = 0f
-            velY = 0f
-            samples = 4f
             return
         }
 
         val dYaw = Mth.wrapDegrees(yaw - prevYaw)
-        val dPitch = pitch - prevPitch
+        val prevPitchRad = Math.toRadians(prevPitch.toDouble())
+        val pitchRad = Math.toRadians(pitch.toDouble())
         prevYaw = yaw
         prevPitch = pitch
 
@@ -75,29 +82,31 @@ object MotionVelocity {
         //?} else
         //val fovV = mc.options.fov.coerceAtLeast(1f)
         val aspect = if (height > 0) width.toFloat() / height.toFloat() else 1f
-        val fovH = fovV * aspect
+        val tanV = tan(Math.toRadians(fovV / 2.0))
+        val tanH = tanV * aspect
 
-        val ts = FrameClock.timeScale * strengthGain
-        var vx = -(dYaw / fovH) * ts
-        var vy = (dPitch / fovV) * ts
+        val rot = mul(mul(rotX(prevPitchRad), rotY(Math.toRadians(-dYaw.toDouble()))), rotX(-pitchRad))
+        val s = doubleArrayOf(tanH, tanV, -1.0)
+        for (r in 0..2) for (c in 0..2) reproj[r * 3 + c] = (rot[r * 3 + c] * s[c] / s[r]).toFloat()
 
-        val mag = hypot(vx, vy)
-        val intensity = (PolyBlurConfig.strength / 10f) * MAX_BLUR
-        if (mag > 1e-6f) {
-            val scale = min(intensity, mag) / mag // clamp magnitude to the max smear
-            vx *= scale
-            vy *= scale
-        } else {
-            vx = 0f
-            vy = 0f
+        velScale = 0.5f * FrameClock.timeScale * strengthGain
+    }
+
+    private fun rotX(a: Double): DoubleArray {
+        val c = cos(a); val s = sin(a)
+        return doubleArrayOf(1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c)
+    }
+
+    private fun rotY(a: Double): DoubleArray {
+        val c = cos(a); val s = sin(a)
+        return doubleArrayOf(c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c)
+    }
+
+    private fun mul(a: DoubleArray, b: DoubleArray): DoubleArray {
+        val out = DoubleArray(9)
+        for (r in 0..2) for (c in 0..2) {
+            out[r * 3 + c] = a[r * 3] * b[c] + a[r * 3 + 1] * b[3 + c] + a[r * 3 + 2] * b[6 + c]
         }
-
-        velX = vx
-        velY = vy
-
-        val maxSamples = PolyBlurConfig.motionBlurSamples
-        val clampedMag = min(mag, intensity)
-        val pixels = hypot(velX * width, velY * height)
-        samples = min(4f + (clampedMag / MAX_BLUR) * (maxSamples - 4f), pixels).coerceIn(4f, maxSamples)
+        return out
     }
 }

@@ -17,6 +17,8 @@ object MotionBlur {
     private val logger = LogManager.getLogger(MotionBlur::class.java)
     private val shaderLocation = location("minecraft", "shaders/post/unity_motion_blur.json")
 
+    private val reprojUniforms = Array(9) { "Reproj${it / 3}${it % 3}" }
+
     private var postChain: PostChain? = null
     private var prevWidth = -1
     private var prevHeight = -1
@@ -25,9 +27,11 @@ object MotionBlur {
     fun render(renderTarget: RenderTarget) {
         val shader = getPostChain(renderTarget) ?: return
         MotionVelocity.update(renderTarget.viewWidth, renderTarget.viewHeight)
-        shader.setUniform("VelocityX", MotionVelocity.velX)
-        shader.setUniform("VelocityY", MotionVelocity.velY)
-        shader.setUniform("Samples", MotionVelocity.samples)
+        for (i in 0..8) shader.setUniform(reprojUniforms[i], MotionVelocity.reproj[i])
+        shader.setUniform("VelScale", MotionVelocity.velScale)
+        shader.setUniform("Intensity", MotionVelocity.intensity)
+        shader.setUniform("SampleScale", MotionVelocity.sampleScale)
+        shader.setUniform("MaxSamples", MotionVelocity.maxSamples)
         shader.setUniform("Jitter", MotionVelocity.JITTER)
         //~ if =1.8.9 'process(0f)' -> 'processLegacy()'
         shader.process(0f)
@@ -140,9 +144,11 @@ object MotionBlur {
 
         MotionVelocity.update(renderTarget.width, renderTarget.height)
         MotionBlurUniforms.upload(
-            MotionVelocity.velX,
-            MotionVelocity.velY,
-            MotionVelocity.samples,
+            MotionVelocity.reproj,
+            MotionVelocity.velScale,
+            MotionVelocity.intensity,
+            MotionVelocity.sampleScale,
+            MotionVelocity.maxSamples,
             MotionVelocity.JITTER
         )
 
