@@ -52,7 +52,7 @@ object FrameClock {
             dt = elapsed.coerceAtMost(0.1f)
         }
         lastNs = now
-        if (now - lastRefreshPollNs >= REFRESH_POLL_NS) {
+        if (PolyBlurConfig.naturalShutter && now - lastRefreshPollNs >= REFRESH_POLL_NS) {
             lastRefreshPollNs = now
             val hz = queryRefreshRate()
             if (hz > 0f) refreshRate = hz
@@ -67,7 +67,7 @@ object FrameClock {
         *///?} elif >1.8.9 {
         /*(Minecraft.getInstance().window.findBestMonitor()?.let { GLFW.glfwGetVideoMode(it.monitor)?.refreshRate() } ?: 0).toFloat()
         *///?} else
-        //(Display.getDesktopDisplayMode()?.frequency ?: 0).toFloat()
+        //(Display.getDisplayMode()?.frequency?.takeIf { Display.isFullscreen() && it > 0 } ?: Display.getDesktopDisplayMode()?.frequency ?: 0).toFloat()
 }
 
 object Shutter {
