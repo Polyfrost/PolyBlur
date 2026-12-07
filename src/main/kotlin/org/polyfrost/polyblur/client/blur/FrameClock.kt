@@ -4,6 +4,10 @@ package org.polyfrost.polyblur.client.blur
 import net.minecraft.client.Minecraft
 //?} else
 //import org.lwjgl.opengl.Display
+//? if >=26.3 {
+import org.lwjgl.sdl.SDLVideo
+//?} elif >1.8.9
+//import org.lwjgl.glfw.GLFW
 import org.polyfrost.polyblur.client.PolyBlurConfig
 
 object FrameClock {
@@ -15,6 +19,8 @@ object FrameClock {
 
     var dt = 1f / REF_FPS
         private set
+
+    private var elapsed = 1f / REF_FPS
 
     var frame = 0L
         private set
@@ -29,7 +35,7 @@ object FrameClock {
         get() = dt * REF_FPS
 
     val shutterScale: Float
-        get() = Shutter.scale(dt, refreshRate, PolyBlurConfig.naturalShutter)
+        get() = Shutter.scale(elapsed, refreshRate, PolyBlurConfig.naturalShutter)
 
     val legacyShutterScale: Float
         get() = if (PolyBlurConfig.naturalShutter) shutterScale else 1f
@@ -42,7 +48,8 @@ object FrameClock {
         frame++
         val now = System.nanoTime()
         if (lastNs != 0L) {
-            dt = ((now - lastNs) / 1_000_000_000.0).toFloat().coerceIn(0.001f, 0.1f)
+            elapsed = ((now - lastNs) / 1_000_000_000.0).toFloat().coerceAtLeast(0.001f)
+            dt = elapsed.coerceAtMost(0.1f)
         }
         lastNs = now
         if (now - lastRefreshPollNs >= REFRESH_POLL_NS) {
@@ -54,16 +61,18 @@ object FrameClock {
 
     private fun queryRefreshRate(): Float =
         //? if >=26.3 {
-        Minecraft.getInstance().window.findBestMonitor()?.currentMode()?.refreshRate ?: 0f
-        //?} elif >1.8.9 {
-        /*Minecraft.getInstance().window.refreshRate.toFloat()
+        SDLVideo.SDL_GetCurrentDisplayMode(SDLVideo.SDL_GetDisplayForWindow(Minecraft.getInstance().window.handle()))?.refresh_rate() ?: 0f
+        //?} elif >=26.2 {
+        /*(Minecraft.getInstance().window.findBestMonitor()?.let { GLFW.glfwGetVideoMode(it.monitor())?.refreshRate() } ?: 0).toFloat()
+        *///?} elif >1.8.9 {
+        /*(Minecraft.getInstance().window.findBestMonitor()?.let { GLFW.glfwGetVideoMode(it.monitor)?.refreshRate() } ?: 0).toFloat()
         *///?} else
         //(Display.getDesktopDisplayMode()?.frequency ?: 0).toFloat()
 }
 
 object Shutter {
     fun scale(dt: Float, refreshRate: Float, natural: Boolean): Float =
-        if (natural) maxOf(dt, 1f / refreshRate) / dt else (1f / FrameClock.REF_FPS) / dt
+        if (natural) 1f / (refreshRate * dt) else (1f / FrameClock.REF_FPS) / dt.coerceAtMost(0.1f)
 
     fun capScale(refreshRate: Float, natural: Boolean): Float =
         if (natural) FrameClock.REF_FPS / refreshRate else 1f

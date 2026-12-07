@@ -13,8 +13,14 @@ class ShutterTest {
     }
 
     @Test
-    fun `natural spans one frame below the refresh rate`() {
-        assertEquals(1f, Shutter.scale(1f / 30f, 60f, true), 1e-4f)
+    fun `natural spans one refresh below the refresh rate`() {
+        assertEquals(0.5f, Shutter.scale(1f / 30f, 60f, true), 1e-4f)
+    }
+
+    @Test
+    fun `long frames scale by real elapsed time`() {
+        assertEquals(1f / 18f, Shutter.scale(0.3f, 60f, true), 1e-4f)
+        assertEquals(1f / 24f, Shutter.scale(0.3f, 60f, false), 1e-4f)
     }
 
     @Test
