@@ -7,7 +7,7 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer
 import org.polyfrost.polyblur.client.blur.FrameClock
 
 object PhosphorBlurUniforms {
-    private val blockSize = Std140SizeCalculator().putFloat().putFloat().putFloat().putFloat().get()
+    private val blockSize = Std140SizeCalculator().putFloat().putFloat().putFloat().get()
     private val device get() = RenderSystem.getDevice()
 
     val buffer: GpuBuffer by lazy {
@@ -18,14 +18,14 @@ object PhosphorBlurUniforms {
         )
     }
 
-    fun upload(strength: Float, mode: Float, worldStrength: Float = 0f) {
+    fun upload(strength: Float, mode: Float) {
         //? if >=26.2 {
         buffer.map(false, true).use { mapped ->
-            mapped.data().putFloat(strength).putFloat(mode).putFloat(worldStrength).putFloat(FrameClock.ditherFrame)
+            mapped.data().putFloat(strength).putFloat(mode).putFloat(FrameClock.ditherPhase)
         }
         //?} else {
         /*device.createCommandEncoder().mapBuffer(buffer, false, true).use { mapped ->
-            mapped.data().putFloat(strength).putFloat(mode).putFloat(worldStrength).putFloat(FrameClock.ditherFrame)
+            mapped.data().putFloat(strength).putFloat(mode).putFloat(FrameClock.ditherPhase)
         }
         *///?}
     }

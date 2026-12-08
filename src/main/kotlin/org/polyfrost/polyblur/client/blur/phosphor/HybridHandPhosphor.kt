@@ -105,8 +105,7 @@ object HybridHandPhosphor {
             return
         }
 
-        val worldStrength = if (PolyBlurConfig.stillBlur) PhosphorFeedback.world else 0f
-        PhosphorBlurUniforms.upload(handStrength, PhosphorBlur.phosphorMode.toFloat(), worldStrength)
+        PhosphorBlurUniforms.upload(handStrength, PhosphorBlur.phosphorMode.toFloat())
 
         val tempTarget = RenderTargetTracker.writeTarget ?: return
 
@@ -186,7 +185,7 @@ object HybridHandPhosphor {
         lastFrame = FrameClock.frame
         shader.setUniform("BlendFactor", if (bootstrap) 0f else handStrength)
         shader.setUniform("Mode", PhosphorBlur.phosphorMode.toFloat())
-        shader.setUniform("Frame", FrameClock.ditherFrame)
+        shader.setUniform("DitherPhase", FrameClock.ditherPhase)
         shader.processLegacy(1..3)
     }
 

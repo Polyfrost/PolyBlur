@@ -8,19 +8,16 @@ object PhosphorFeedback {
 
     @JvmStatic
     val world: Float
-        get() {
-            //? if =1.21.1 {
-            /*val ownStrength = PolyBlurConfig.blurType != 1
-            *///?} else
-            val ownStrength = PolyBlurConfig.blurType == 0
-            return of(PolyBlurConfig.phosphorMode, if (ownStrength) PolyBlurConfig.strength else PolyBlurConfig.stillBlurStrength)
-        }
+        get() = of(
+            PolyBlurConfig.phosphorMode,
+            if (PolyBlurConfig.blurType == 1) PolyBlurConfig.stillBlurStrength else PolyBlurConfig.strength
+        )
 
     @JvmStatic
     fun of(mode: Int, strength: Float): Float {
         val perRefFrame = reference(mode, strength)
         if (perRefFrame <= 0f) return 0f
-        return perRefFrame.pow(FrameClock.smoothedDt * TUNED_FPS).coerceIn(0f, 0.999f)
+        return perRefFrame.pow(FrameClock.smoothedDt * TUNED_FPS)
     }
 
     private fun reference(mode: Int, strength: Float): Float {

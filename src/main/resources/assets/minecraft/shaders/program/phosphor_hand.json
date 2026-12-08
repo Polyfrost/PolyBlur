@@ -52,7 +52,7 @@
             "values": [ 1.0 ]
         },
         {
-            "name": "Frame",
+            "name": "DitherPhase",
             "type": "float",
             "count": 1,
             "values": [ 0.0 ]

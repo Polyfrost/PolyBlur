@@ -19,8 +19,8 @@ object FrameClock {
     val smoothedDt: Float
         get() = recentDt.sum() / SMOOTH_FRAMES
 
-    val ditherFrame: Float
-        get() = (frame % 1024).toFloat()
+    val ditherPhase: Float
+        get() = ((frame * 0.618034) % 1.0).toFloat()
 
     val timeScale: Float
         get() = (1f / REF_FPS) / dt

@@ -27,7 +27,7 @@ import org.polyfrost.polyblur.mixin.client.PostChainAccessor
     private var program = -1
     private var feedbackUniform = -1
     private var modeUniform = -1
-    private var frameUniform = -1
+    private var phaseUniform = -1
 
     @JvmStatic
     val phosphorMode: Int
@@ -51,7 +51,7 @@ import org.polyfrost.polyblur.mixin.client.PostChainAccessor
         lastFrame = FrameClock.frame
 
         renderTarget.bindWrite(true)
-        blendPrevious(prev, if (continuous) currentStrength.coerceIn(0f, 0.999f) else 0f)
+        blendPrevious(prev, if (continuous) currentStrength else 0f)
         GlStateManager.bindTexture(prev.colorTextureId)
         GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, width, height)
     }
@@ -82,7 +82,7 @@ import org.polyfrost.polyblur.mixin.client.PostChainAccessor
         GL20.glUseProgram(program)
         GL20.glUniform1f(feedbackUniform, feedback)
         GL20.glUniform1f(modeUniform, if (phosphorMode == 0) 0f else 1f)
-        GL20.glUniform1f(frameUniform, FrameClock.ditherFrame)
+        GL20.glUniform1f(phaseUniform, FrameClock.ditherPhase)
 
         GL11.glBegin(GL11.GL_QUADS)
         GL11.glTexCoord2f(0f, 0f); GL11.glVertex2f(-1f, -1f)
@@ -123,7 +123,7 @@ import org.polyfrost.polyblur.mixin.client.PostChainAccessor
         GL20.glUseProgram(0)
         feedbackUniform = GL20.glGetUniformLocation(linked, "Feedback")
         modeUniform = GL20.glGetUniformLocation(linked, "Mode")
-        frameUniform = GL20.glGetUniformLocation(linked, "Frame")
+        phaseUniform = GL20.glGetUniformLocation(linked, "DitherPhase")
         program = linked
         return true
     }
@@ -154,12 +154,12 @@ import org.polyfrost.polyblur.mixin.client.PostChainAccessor
         uniform sampler2D Prev;
         uniform float Feedback;
         uniform float Mode;
-        uniform float Frame;
+        uniform float DitherPhase;
         varying vec2 uv;
         void main() {
             vec3 prev = texture2D(Prev, uv).rgb;
             float spatial = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-            float noise = (fract(spatial + Frame * 0.618034) - 0.5) * (0.999 / 255.0);
+            float noise = (fract(spatial + DitherPhase) - 0.5) * (0.999 / 255.0);
             if (Mode < 0.5) {
                 gl_FragColor = vec4(prev * Feedback + noise, 1.0);
             } else {
@@ -177,6 +177,7 @@ object PhosphorBlur {
     private var postChain: PostChain? = null
     private var prevWidth = -1
     private var prevHeight = -1
+    private var lastFrame = -1L
 
     @JvmStatic
     val phosphorMode: Int
@@ -189,9 +190,11 @@ object PhosphorBlur {
     @JvmStatic
     fun render(renderTarget: RenderTarget) {
         val shader = getPostChain(renderTarget) ?: return
-        shader.setUniform("BlendFactor", currentStrength)
+        val continuous = FrameClock.frame == lastFrame + 1
+        lastFrame = FrameClock.frame
+        shader.setUniform("BlendFactor", if (continuous) currentStrength else 0f)
         shader.setUniform("Mode", phosphorMode.toFloat())
-        shader.setUniform("Frame", FrameClock.ditherFrame)
+        shader.setUniform("DitherPhase", FrameClock.ditherPhase)
         shader.process(0f)
     }
 
@@ -208,6 +211,7 @@ object PhosphorBlur {
             PostChain(minecraft.textureManager, minecraft.resourceManager, renderTarget, shaderLocation).also {
                 it.resize(renderTarget.viewWidth, renderTarget.viewHeight)
                 postChain = it
+                lastFrame = -1L
                 prevWidth = renderTarget.viewWidth
                 prevHeight = renderTarget.viewHeight
             }

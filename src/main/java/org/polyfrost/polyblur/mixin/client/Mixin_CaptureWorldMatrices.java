@@ -98,7 +98,6 @@ public class Mixin_CaptureWorldMatrices {
         RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
         if (PolyBlurConfig.INSTANCE.getBlurType() == 2) {
             MotionBlur.render(target);
-            if (PolyBlurConfig.INSTANCE.getStillBlur()) PhosphorBlur.render(target);
             HybridHandPhosphor.snapshotWorld(target);
             return;
         }

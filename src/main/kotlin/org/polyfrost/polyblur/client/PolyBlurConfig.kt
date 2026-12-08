@@ -76,13 +76,8 @@ object PolyBlurConfig : KtConfig(
         hideIf(::phosphorMode) { blurType == 1 && !stillBlur }
         hideIf(::blurHand) { blurType == 2 }
         hideIf(::handBlurStrength) { blurType != 2 }
-        //? if =1.21.1 {
-        /*hideIf(::stillBlur) { blurType != 1 }
+        hideIf(::stillBlur) { blurType != 1 }
         hideIf(::stillBlurStrength) { blurType != 1 || !stillBlur }
-        *///?} else {
-        hideIf(::stillBlur) { blurType == 0 }
-        hideIf(::stillBlurStrength) { blurType == 0 || !stillBlur }
-        //?}
         //? if =1.8.9 {
         /*hideIf(::velocityBuffer) { true }
         hideIf(::translationParallax) { true }

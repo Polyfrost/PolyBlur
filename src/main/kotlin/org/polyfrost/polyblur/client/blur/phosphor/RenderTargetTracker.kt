@@ -7,6 +7,7 @@ import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.renderpearl.api.pipeline.RenderPipeline
 import org.apache.logging.log4j.LogManager
 import org.polyfrost.polyblur.client.blur.BlurPrewarm
+import org.polyfrost.polyblur.client.blur.FrameClock
 // import org.polyfrost.polyblur.client.blur.BlurProfiler
 
 //? if >=26.3
@@ -71,6 +72,7 @@ object RenderTargetTracker {
     private var targetB: RenderTarget? = null
     private var parity = false
     private var bootstrap = true
+    private var lastFrame = -1L
 
     private var skipLogged = false
     private var skipWarned = false
@@ -89,10 +91,11 @@ object RenderTargetTracker {
 
     fun swap() {
         parity = !parity
+        lastFrame = FrameClock.frame
     }
 
     val needsBootstrap: Boolean
-        get() = bootstrap
+        get() = bootstrap || FrameClock.frame - lastFrame > 1
 
     fun requireBootstrap() {
         bootstrap = true
@@ -109,6 +112,7 @@ object RenderTargetTracker {
         val currentTarget = prevTarget ?: return
         if (blit(sourceTarget, currentTarget)) {
             bootstrap = false
+            lastFrame = FrameClock.frame
         }
     }
 
