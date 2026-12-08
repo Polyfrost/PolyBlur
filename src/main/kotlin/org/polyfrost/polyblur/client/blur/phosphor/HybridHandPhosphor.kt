@@ -186,6 +186,7 @@ object HybridHandPhosphor {
         lastFrame = FrameClock.frame
         shader.setUniform("BlendFactor", if (bootstrap) 0f else handStrength)
         shader.setUniform("Mode", PhosphorBlur.phosphorMode.toFloat())
+        shader.setUniform("Frame", FrameClock.ditherFrame)
         shader.processLegacy(1..3)
     }
 

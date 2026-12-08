@@ -4,7 +4,7 @@ import org.polyfrost.polyblur.client.PolyBlurConfig
 import kotlin.math.pow
 
 object PhosphorFeedback {
-    private const val REF_FPS = 60f
+    private const val TUNED_FPS = 60f
 
     @JvmStatic
     val world: Float
@@ -20,7 +20,7 @@ object PhosphorFeedback {
     fun of(mode: Int, strength: Float): Float {
         val perRefFrame = reference(mode, strength)
         if (perRefFrame <= 0f) return 0f
-        return perRefFrame.pow(FrameClock.smoothedDt * REF_FPS).coerceIn(0f, 0.99f)
+        return perRefFrame.pow(FrameClock.smoothedDt * TUNED_FPS).coerceIn(0f, 0.999f)
     }
 
     private fun reference(mode: Int, strength: Float): Float {

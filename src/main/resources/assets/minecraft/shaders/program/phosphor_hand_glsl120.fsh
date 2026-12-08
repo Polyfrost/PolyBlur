@@ -8,6 +8,12 @@ varying vec2 texCoord;
 
 uniform float BlendFactor = 0.7;
 uniform float Mode = 1.0;
+uniform float Frame = 0.0;
+
+float dither() {
+    float spatial = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    return (fract(spatial + Frame * 0.618034) - 0.5) * (0.999 / 255.0);
+}
 
 void main() {
     vec4 curr = texture2D(DiffuseSampler, texCoord);
@@ -17,19 +23,20 @@ void main() {
     float diff = length(curr.rgb - world.rgb);
     float mask = smoothstep(0.003, 0.02, diff);
 
-    float feedback = clamp(BlendFactor, 0.0, 0.99);
+    float feedback = clamp(BlendFactor, 0.0, 0.999);
 
+    float noise = dither();
     vec3 phosphor;
     if (Mode < 0.5) {
         // weighted max
-        phosphor = max(prev.rgb * feedback, curr.rgb);
+        phosphor = max(prev.rgb * feedback + noise, curr.rgb);
     } else if (Mode < 1.5) {
         // linear mix
-        phosphor = mix(curr.rgb, prev.rgb, feedback);
+        phosphor = mix(curr.rgb, prev.rgb, feedback) + noise;
     } else {
         // alpha decay
         float a = feedback;
-        phosphor = prev.rgb * a + curr.rgb * (1.0 - a);
+        phosphor = prev.rgb * a + curr.rgb * (1.0 - a) + noise;
     }
 
     gl_FragColor = vec4(mix(world.rgb, phosphor, mask), 1.0);
