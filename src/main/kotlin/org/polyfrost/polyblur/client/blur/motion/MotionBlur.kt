@@ -64,7 +64,7 @@ object MotionBlur {
 import com.mojang.blaze3d.pipeline.RenderTarget
 import com.mojang.blaze3d.resource.CrossFrameResourcePool
 import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.renderpearl.api.pipeline.RenderPipeline
+import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.renderpearl.api.pipeline.UniformType
 import org.polyfrost.polyblur.PolyBlurConstants
 import org.polyfrost.polyblur.client.blur.phosphor.FullscreenPass
@@ -78,7 +78,7 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
 import java.util.Optional
 //?} else {
 /*import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.renderpearl.api.vertex.VertexFormat
+import com.mojang.blaze3d.vertex.VertexFormat
 import java.util.OptionalInt
 *///?}
 
@@ -88,14 +88,14 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState
 //import com.mojang.blaze3d.platform.DepthTestFunction
 
 //? if >=26.4
-//import net.minecraft.client.renderer.RenderPassLayouts
+import net.minecraft.client.renderer.RenderPassLayouts
 import org.polyfrost.polyblur.client.blur.phosphor.BlurSampler
 
 object MotionBlur {
     private val pipeline by lazy {
         RenderPipeline.builder()
             .withLocation(location(PolyBlurConstants.ID, "unity_motion_blur_pipeline"))
-            .withVertexShader("core/screenquad")
+            .withVertexShader("core/screentriangle")
             .withFragmentShader(location(PolyBlurConstants.ID, "post/unity_motion_blur"))
             //? if >=26.2 {
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
@@ -152,7 +152,7 @@ object MotionBlur {
         RenderSystem.getDevice().createCommandEncoder().createRenderPass(
             { "PolyBlur/Motion" },
             //? if >=26.4
-            //RenderPassLayouts.COLOR_ONLY,
+            RenderPassLayouts.COLOR_ONLY,
             tempTarget.getColorTextureView()!!,
             //? if >=26.2 {
             Optional.empty()
@@ -163,7 +163,7 @@ object MotionBlur {
         ).use { renderPass ->
             //? if >=26.3 {
             //~ if >=26.4 '(pipeline)' -> '(pipeline, renderPass.activeSubpass())'
-            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline))
+            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()))
             //?} else {
             /*renderPass.setPipeline(pipeline)
             *///?}

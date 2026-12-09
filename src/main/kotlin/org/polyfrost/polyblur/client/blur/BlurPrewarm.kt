@@ -2,7 +2,7 @@ package org.polyfrost.polyblur.client.blur
 
 //? if >1.21.5 {
 import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.renderpearl.api.pipeline.RenderPipeline
+import com.mojang.blaze3d.pipeline.RenderPipeline
 import net.minecraft.client.Minecraft
 import org.apache.logging.log4j.LogManager
 import org.polyfrost.polyblur.client.blur.motion.MotionBlurReproject
@@ -12,7 +12,7 @@ import org.polyfrost.polyblur.client.blur.phosphor.PhosphorBlur
 import org.polyfrost.polyblur.client.blur.phosphor.RenderTargetTracker
 
 //? if >=26.4
-//import net.minecraft.client.renderer.RenderPassLayouts
+import net.minecraft.client.renderer.RenderPassLayouts
 
 object BlurPrewarm {
     private val logger = LogManager.getLogger("PolyBlur")
@@ -46,7 +46,7 @@ object BlurPrewarm {
         //? if >=26.3 {
         // every PolyBlur pass draws into a single RGBA8 colour attachment
         //~ if >=26.4 '(pipeline)' -> '(pipeline, RenderPassLayouts.COLOR_ONLY.subpass(0))'
-        RenderSystem.getCompiledPipelineNullable(pipeline) != null
+        RenderSystem.getCompiledPipelineNullable(pipeline, RenderPassLayouts.COLOR_ONLY.subpass(0)) != null
         //?} else {
         /*RenderSystem.getDevice().precompilePipeline(pipeline).isValid()
         *///?}

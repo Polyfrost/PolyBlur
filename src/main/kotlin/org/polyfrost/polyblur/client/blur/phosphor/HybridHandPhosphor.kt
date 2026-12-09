@@ -1,7 +1,7 @@
 package org.polyfrost.polyblur.client.blur.phosphor
 
 //? if >1.21.5 {
-import com.mojang.renderpearl.api.pipeline.RenderPipeline
+import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.blaze3d.pipeline.RenderTarget
 
 import com.mojang.blaze3d.systems.RenderSystem
@@ -18,7 +18,7 @@ import com.mojang.renderpearl.api.pipeline.BindGroupLayout
 import java.util.Optional
 //?} else {
 /*import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.renderpearl.api.vertex.VertexFormat
+import com.mojang.blaze3d.vertex.VertexFormat
 import java.util.OptionalInt
 *///?}
 
@@ -28,7 +28,7 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState
 //import com.mojang.blaze3d.platform.DepthTestFunction
 
 //? if >=26.4
-//import net.minecraft.client.renderer.RenderPassLayouts
+import net.minecraft.client.renderer.RenderPassLayouts
 import org.polyfrost.polyblur.client.blur.phosphor.BlurSampler
 
 object HybridHandPhosphor {
@@ -38,7 +38,7 @@ object HybridHandPhosphor {
     private val pipeline by lazy {
         RenderPipeline.builder()
             .withLocation(location(PolyBlurConstants.ID, "phosphor_hand_pipeline"))
-            .withVertexShader("core/screenquad")
+            .withVertexShader("core/screentriangle")
             .withFragmentShader(location(PolyBlurConstants.ID, "post/phosphor_hand"))
             //? if >=26.2 {
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
@@ -115,7 +115,7 @@ object HybridHandPhosphor {
         RenderSystem.getDevice().createCommandEncoder().createRenderPass(
             { "PolyBlur/HybridHand" },
             //? if >=26.4
-            //RenderPassLayouts.COLOR_ONLY,
+            RenderPassLayouts.COLOR_ONLY,
             tempTarget.getColorTextureView()!!,
             //? if >=26.2 {
             Optional.empty()
@@ -126,7 +126,7 @@ object HybridHandPhosphor {
         ).use { renderPass ->
             //? if >=26.3 {
             //~ if >=26.4 '(pipeline)' -> '(pipeline, renderPass.activeSubpass())'
-            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline))
+            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()))
             //?} else {
             /*renderPass.setPipeline(pipeline)
             *///?}
