@@ -44,7 +44,7 @@ stonecutter {
                 replace("com.mojang.blaze3d.pipeline.RenderPipeline", "com.mojang.renderpearl.api.pipeline.RenderPipeline")
                 replace("com.mojang.blaze3d.vertex.VertexFormat", "com.mojang.renderpearl.api.vertex.VertexFormat")
             }
-            string(eval(current.version, ">=26.4-alpha")) {
+            string(eval(current.version, ">=26.4")) {
                 replace("\"core/screenquad\"", "\"core/screentriangle\"")
             }
         }

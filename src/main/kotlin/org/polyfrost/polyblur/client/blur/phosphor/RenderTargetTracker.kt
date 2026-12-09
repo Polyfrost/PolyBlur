@@ -11,7 +11,7 @@ import org.polyfrost.polyblur.client.blur.BlurPrewarm
 
 //? if >=26.3
 import com.mojang.renderpearl.api.pipeline.UniformType
-//? if >=26.4-alpha
+//? if >=26.4
 //import net.minecraft.client.renderer.RenderPassLayouts
 
 //? if >=26.2 {
@@ -219,7 +219,7 @@ object RenderTargetTracker {
 
         RenderSystem.getDevice().createCommandEncoder().createRenderPass(
             { "PolyBlur/Previous Frame Tracker Blit" },
-            //? if >=26.4-alpha
+            //? if >=26.4
             //RenderPassLayouts.COLOR_ONLY,
             dstView,
             //? if >=26.2 {
@@ -230,7 +230,7 @@ object RenderTargetTracker {
             *///?}
         ).use { renderPass ->
             //? if >=26.3 {
-            //~ if >=26.4-alpha '(pipeline)' -> '(pipeline, renderPass.activeSubpass())'
+            //~ if >=26.4 '(pipeline)' -> '(pipeline, renderPass.activeSubpass())'
             renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline))
             //?} else {
             /*renderPass.setPipeline(pipeline)

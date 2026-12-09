@@ -47,7 +47,7 @@ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import org.joml.Matrix4fc;
-//? if <26.4-alpha
+//? if <26.4
 import org.joml.Vector4f;
 import org.polyfrost.polyblur.client.PolyBlurConfig;
 import org.polyfrost.polyblur.client.blur.BlurSettings;
@@ -199,7 +199,7 @@ public class Mixin_CaptureWorldMatrices {
             boolean renderBlockOutline,
             CameraRenderState camera,
             GpuBufferSlice fogBuffer,
-            //? if <26.4-alpha {
+            //? if <26.4 {
             Vector4f fogColor,
             boolean flag,
             //?}
