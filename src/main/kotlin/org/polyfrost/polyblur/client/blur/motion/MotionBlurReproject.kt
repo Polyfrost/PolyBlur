@@ -29,6 +29,8 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState
 //?} else
 //import com.mojang.blaze3d.platform.DepthTestFunction
 
+//? if >=26.4
+//import net.minecraft.client.renderer.RenderPassLayouts
 import org.polyfrost.polyblur.client.blur.phosphor.BlurSampler
 
 /** pass 2 runs after the hand and before the GUI */
@@ -109,6 +111,8 @@ object MotionBlurReproject {
         // all targets here are allocated with a color attachment
         RenderSystem.getDevice().createCommandEncoder().createRenderPass(
             { "PolyBlur/MotionReproject" },
+            //? if >=26.4
+            //RenderPassLayouts.COLOR_ONLY,
             tempTarget.getColorTextureView()!!,
             //? if >=26.2 {
             Optional.empty()
@@ -118,6 +122,7 @@ object MotionBlurReproject {
             *///?}
         ).use { renderPass ->
             //? if >=26.3 {
+            //~ if >=26.4 '(pipeline)' -> '(pipeline, renderPass.activeSubpass())'
             renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline))
             //?} else {
             /*renderPass.setPipeline(pipeline)
