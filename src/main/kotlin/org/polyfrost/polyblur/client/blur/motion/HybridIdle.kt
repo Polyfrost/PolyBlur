@@ -23,6 +23,7 @@ import kotlin.math.min
 object HybridIdle {
     // trail left in the history must fade below one 8-bit step before skipping, so the cut is invisible
     private const val RESIDUAL = 1f / 255f
+    private const val MAX_STUCK_STEPS = 4f
     private const val MAX_SETTLE_FRAMES = 1024
     private const val BOB_EPSILON = 1e-4f
     private const val ROTATION_EPSILON = 1e-3f
@@ -36,7 +37,9 @@ object HybridIdle {
             idleFrames = 0
             return false
         }
-        if (idleFrames < settleFrames()) {
+        val settle = settleFrames()
+        if (settle < 0) return false
+        if (idleFrames < settle) {
             idleFrames++
             return false
         }
@@ -53,6 +56,7 @@ object HybridIdle {
         // alpha decay reads its weight from the history alpha, which the hand pass always writes as 1
         if (mode == 2) feedback = min(0.675f, feedback * 0.95f)
         if (feedback <= RESIDUAL) return 0
+        if (0.5f / (1f - feedback) > MAX_STUCK_STEPS) return -1
         return min(MAX_SETTLE_FRAMES, ceil(ln(RESIDUAL) / ln(feedback)).toInt())
     }
 
