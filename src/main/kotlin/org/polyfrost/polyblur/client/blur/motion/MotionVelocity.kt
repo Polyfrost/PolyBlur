@@ -28,6 +28,9 @@ object MotionVelocity {
     var samples = 4f
         private set
 
+    val still: Boolean
+        get() = velX * velX + velY * velY < 1e-9f
+
     fun reset() {
         prevYaw = Float.NaN
         prevPitch = Float.NaN

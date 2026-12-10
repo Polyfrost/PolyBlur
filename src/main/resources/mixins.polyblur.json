@@ -10,6 +10,7 @@
     "client": [
         "client.Mixin_ApplyPhosphorBlur",
         "client.Mixin_CaptureWorldMatrices",
+        "client.HandHeightAccessor",
         "client.PostChainAccessor"
     ]
 }

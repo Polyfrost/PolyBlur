@@ -11,11 +11,15 @@ uniform float Mode = 1.0;
 
 void main() {
     vec4 curr = texture2D(DiffuseSampler, texCoord);
-    vec4 prev = texture2D(PrevSampler, texCoord);
     vec4 world = texture2D(WorldSampler, texCoord);
 
     float diff = length(curr.rgb - world.rgb);
+    if (diff <= 0.003) {
+        gl_FragColor = vec4(world.rgb, 1.0);
+        return;
+    }
     float mask = smoothstep(0.003, 0.02, diff);
+    vec4 prev = texture2D(PrevSampler, texCoord);
 
     float feedback = clamp(BlendFactor, 0.0, 0.99);
 
