@@ -25,6 +25,7 @@ object MotionBlur {
     fun render(renderTarget: RenderTarget) {
         val shader = getPostChain(renderTarget) ?: return
         MotionVelocity.update(renderTarget.viewWidth, renderTarget.viewHeight)
+        if (MotionVelocity.still) return
         shader.setUniform("VelocityX", MotionVelocity.velX)
         shader.setUniform("VelocityY", MotionVelocity.velY)
         shader.setUniform("Samples", MotionVelocity.samples)

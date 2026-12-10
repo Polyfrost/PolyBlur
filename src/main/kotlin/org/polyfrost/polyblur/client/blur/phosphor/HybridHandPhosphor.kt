@@ -169,6 +169,7 @@ import org.apache.logging.log4j.LogManager
 import org.polyfrost.polyblur.client.PolyBlurConfig
 import org.polyfrost.polyblur.client.blur.FrameClock
 import org.polyfrost.polyblur.client.blur.PhosphorFeedback
+import org.polyfrost.polyblur.client.blur.motion.HybridIdle
 import java.io.IOException
 
 object HybridHandPhosphor {
@@ -185,11 +186,13 @@ object HybridHandPhosphor {
 
     @JvmStatic
     fun snapshotWorld(renderTarget: RenderTarget) {
+        if (HybridIdle.update()) return
         getPostChain(renderTarget)?.processLegacy(0..0)
     }
 
     @JvmStatic
     fun render(renderTarget: RenderTarget) {
+        if (HybridIdle.skipping) return
         if (renderTarget.viewWidth != prevWidth || renderTarget.viewHeight != prevHeight) return
         val shader = postChain ?: return
         val bootstrap = FrameClock.frame != lastFrame + 1

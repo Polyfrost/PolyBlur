@@ -1,8 +1,11 @@
 package org.polyfrost.polyblur.client.blur.motion
 
-//? if >1.21.5 {
+//? if >1.21.5 || =1.8.9 {
 import net.minecraft.client.Minecraft
+//? if >1.21.5 {
 import net.minecraft.client.player.LocalPlayer
+//?} else
+//import net.minecraft.client.entity.living.player.LocalClientPlayerEntity as LocalPlayer
 import org.polyfrost.polyblur.client.PolyBlurConfig
 import org.polyfrost.polyblur.client.blur.FrameClock
 import org.polyfrost.polyblur.client.blur.PhosphorFeedback
@@ -29,7 +32,7 @@ object HybridIdle {
 
     /** Call once per frame before the world snapshot. Returns true when this frame's hybrid passes can be skipped. */
     fun update(): Boolean {
-        if (!WorldCamera.velocitySettled || !handIdle()) {
+        if (!cameraSettled() || !handIdle()) {
             idleFrames = 0
             return false
         }
@@ -53,27 +56,49 @@ object HybridIdle {
         return min(MAX_SETTLE_FRAMES, ceil(ln(RESIDUAL) / ln(feedback)).toInt())
     }
 
+    private fun cameraSettled(): Boolean {
+        //? if >1.21.5 {
+        return WorldCamera.velocitySettled
+        //?} else {
+        /*val player = Minecraft.getInstance().player ?: return true
+        return MotionVelocity.still && player.x == player.lastX && player.y == player.lastY && player.z == player.lastZ
+        *///?}
+    }
+
     private fun handIdle(): Boolean {
         val player = Minecraft.getInstance().player ?: return true
+        //? if >1.21.5 {
         if (player.hurtTime > 0 || player.isUsingItem) return false
         if (swinging(player)) return false
         if (abs(player.xBob - player.xBobO) > ROTATION_EPSILON || abs(player.yBob - player.yBobO) > ROTATION_EPSILON) return false
+        //?} else {
+        /*if (player.damagedTimer > 0 || player.hasItemInUse()) return false
+        if (swinging(player)) return false
+        if (abs(player.easedPitch - player.lastEasedPitch) > ROTATION_EPSILON || abs(player.easedYaw - player.lastEasedYaw) > ROTATION_EPSILON) return false
+        *///?}
         if (!bobSettled(player)) return false
 
         //? if >=26.3 {
         val hands = player.firstPersonHandsAndItems() as HandHeightAccessor
-        //?} else {
+        //?} elif >1.21.5 {
         /*val hands = Minecraft.getInstance().gameRenderer.itemInHandRenderer as HandHeightAccessor
+        *///?} else {
+        /*val hands = Minecraft.getInstance().itemInHandRenderer as HandHeightAccessor
         *///?}
+        //? if >1.21.5 {
         return hands.polyblur_mainHandHeight() == hands.polyblur_oMainHandHeight() &&
                 hands.polyblur_offHandHeight() == hands.polyblur_oOffHandHeight()
+        //?} else
+        //return hands.polyblur_mainHandHeight() == hands.polyblur_oMainHandHeight()
     }
 
     private fun swinging(player: LocalPlayer): Boolean {
         //? if >=26.3 {
         return player.isSwinging || player.getSwingAnimation(0f) != 0f || player.getSwingAnimation(1f) != 0f
-        //?} else {
+        //?} elif >1.21.5 {
         /*return player.swinging || player.getAttackAnim(0f) != 0f || player.getAttackAnim(1f) != 0f
+        *///?} else {
+        /*return player.armSwinging || player.attackAnimationProgress != 0f || player.lastAttackAnimationProgress != 0f
         *///?}
     }
 
@@ -82,8 +107,11 @@ object HybridIdle {
         val state = player.avatarState()
         return abs(state.getInterpolatedBob(1f) - state.getInterpolatedBob(0f)) < BOB_EPSILON &&
                 abs(state.getInterpolatedWalkDistance(1f) - state.getInterpolatedWalkDistance(0f)) < BOB_EPSILON
-        //?} else {
+        //?} elif >1.21.5 {
         /*return abs(player.bob - player.oBob) < BOB_EPSILON && abs(player.walkDist - player.walkDistO) < BOB_EPSILON
+        *///?} else {
+        /*return abs(player.bob - player.lastBob) < BOB_EPSILON && abs(player.tilt - player.lastTilt) < BOB_EPSILON &&
+                abs(player.walkDistance - player.lastWalkDistance) < BOB_EPSILON
         *///?}
     }
 }
