@@ -18,6 +18,8 @@ object MotionVelocity {
     val strengthGain: Float
         get() = 1f + (PolyBlurConfig.strength - DEFAULT_STRENGTH).coerceAtLeast(0f) / (MAX_STRENGTH - DEFAULT_STRENGTH) * (MAX_STRENGTH_GAIN - 1f)
 
+    fun blurCap(maxBlur: Float): Float = PolyBlurConfig.strength / 10f * maxBlur * FrameClock.blurCapScale
+
     private var prevYaw = Float.NaN
     private var prevPitch = Float.NaN
 
@@ -77,12 +79,12 @@ object MotionVelocity {
         val aspect = if (height > 0) width.toFloat() / height.toFloat() else 1f
         val fovH = fovV * aspect
 
-        val ts = FrameClock.timeScale * strengthGain
+        val ts = FrameClock.shutterScale * strengthGain
         var vx = -(dYaw / fovH) * ts
         var vy = (dPitch / fovV) * ts
 
         val mag = hypot(vx, vy)
-        val intensity = (PolyBlurConfig.strength / 10f) * MAX_BLUR
+        val intensity = blurCap(MAX_BLUR)
         if (mag > 1e-6f) {
             val scale = min(intensity, mag) / mag // clamp magnitude to the max smear
             vx *= scale

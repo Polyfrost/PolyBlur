@@ -98,7 +98,7 @@ object MotionBlurReproject {
             InternalTargetTracker.target ?: return false
         }
 
-        val intensity = (PolyBlurConfig.strength / 10f) * MAX_BLUR
+        val intensity = MotionVelocity.blurCap(MAX_BLUR)
         MotionReprojectUniforms.upload(
             intensity,
             PolyBlurConfig.motionBlurSamples,
