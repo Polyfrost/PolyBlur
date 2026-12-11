@@ -103,8 +103,12 @@ public class Mixin_ApplyPhosphorBlur {
         if (PolyBlurConfig.INSTANCE.getBlurType() == 2) {
             HybridHandPhosphor.render(target);
         } else if (PolyBlurConfig.INSTANCE.getBlurHand()) {
-            if (useMotion) MotionBlur.render(target);
-            else PhosphorBlur.render(target);
+            if (useMotion) {
+                MotionBlur.render(target);
+                if (PolyBlurConfig.INSTANCE.getStillBlur()) PhosphorBlur.render(target);
+            } else {
+                PhosphorBlur.render(target);
+            }
         }
         *///?} elif =1.21.1 {
         /*RenderTarget target = this.minecraft.getMainRenderTarget();
@@ -117,6 +121,7 @@ public class Mixin_ApplyPhosphorBlur {
         } else if (blurHand) {
             MotionBlur.render(target);
         }
+        if (useMotion && blurHand && PolyBlurConfig.INSTANCE.getStillBlur()) PhosphorBlur.render(target);
         *///?}
     }
 
@@ -174,6 +179,7 @@ public class Mixin_ApplyPhosphorBlur {
         else {
             MotionBlur.render(target, this.resourcePool);
         }
+        if (PolyBlurConfig.INSTANCE.getStillBlur()) PhosphorBlur.render(target, this.resourcePool);
     }
     //?}
 
