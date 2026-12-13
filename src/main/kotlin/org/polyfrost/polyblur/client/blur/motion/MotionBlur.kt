@@ -142,6 +142,7 @@ object MotionBlur {
         val tempTarget = InternalTargetTracker.target ?: return
 
         MotionVelocity.update(renderTarget.width, renderTarget.height)
+        if (MotionVelocity.still) return
         MotionBlurUniforms.upload(
             MotionVelocity.velX,
             MotionVelocity.velY,

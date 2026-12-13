@@ -28,14 +28,17 @@ object MotionVelocity {
     var samples = 4f
         private set
 
+    private var smearPixels = 0f
+
     val still: Boolean
-        get() = velX * velX + velY * velY < 1e-9f
+        get() = smearPixels < 0.5f
 
     fun reset() {
         prevYaw = Float.NaN
         prevPitch = Float.NaN
         velX = 0f
         velY = 0f
+        smearPixels = 0f
         samples = 4f
     }
 
@@ -64,6 +67,7 @@ object MotionVelocity {
             prevPitch = pitch
             velX = 0f
             velY = 0f
+            smearPixels = 0f
             samples = 4f
             return
         }
@@ -101,6 +105,7 @@ object MotionVelocity {
         val maxSamples = PolyBlurConfig.motionBlurSamples
         val clampedMag = min(mag, intensity)
         val pixels = hypot(velX * width, velY * height)
+        smearPixels = pixels
         samples = min(4f + (clampedMag / MAX_BLUR) * (maxSamples - 4f), pixels).coerceIn(4f, maxSamples)
     }
 }
