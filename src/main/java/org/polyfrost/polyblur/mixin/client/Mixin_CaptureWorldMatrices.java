@@ -27,6 +27,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector4f;
 import org.polyfrost.polyblur.client.PolyBlurConfig;
 import org.polyfrost.polyblur.client.blur.BlurSettings;
+import org.polyfrost.polyblur.client.blur.motion.HybridIdle;
 import org.polyfrost.polyblur.client.blur.motion.HybridWorldPass;
 import org.polyfrost.polyblur.client.blur.motion.MotionBlur;
 import org.polyfrost.polyblur.client.blur.motion.MotionBlurReproject;
@@ -51,6 +52,7 @@ import org.joml.Matrix4fc;
 //import org.joml.Vector4f;
 import org.polyfrost.polyblur.client.PolyBlurConfig;
 import org.polyfrost.polyblur.client.blur.BlurSettings;
+import org.polyfrost.polyblur.client.blur.motion.HybridIdle;
 import org.polyfrost.polyblur.client.blur.motion.HybridWorldPass;
 import org.polyfrost.polyblur.client.blur.motion.MotionBlur;
 import org.polyfrost.polyblur.client.blur.motion.MotionBlurReproject;
@@ -258,7 +260,11 @@ public class Mixin_CaptureWorldMatrices {
                 if (pool != null) {
                     MotionBlur.render(Minecraft.getInstance().getMainRenderTarget(), pool);
                 }
-                WorldSnapshotTracker.INSTANCE.capture(Minecraft.getInstance().getMainRenderTarget());
+                if (HybridIdle.INSTANCE.update()) {
+                    WorldSnapshotTracker.INSTANCE.markCaptured(false);
+                } else {
+                    WorldSnapshotTracker.INSTANCE.capture(Minecraft.getInstance().getMainRenderTarget());
+                }
             }
             return;
         }
@@ -321,7 +327,11 @@ public class Mixin_CaptureWorldMatrices {
                 if (pool != null) {
                     MotionBlur.render(mainTarget, pool);
                 }
-                WorldSnapshotTracker.INSTANCE.capture(mainTarget);
+                if (HybridIdle.INSTANCE.update()) {
+                    WorldSnapshotTracker.INSTANCE.markCaptured(false);
+                } else {
+                    WorldSnapshotTracker.INSTANCE.capture(mainTarget);
+                }
             }
             return;
         }
