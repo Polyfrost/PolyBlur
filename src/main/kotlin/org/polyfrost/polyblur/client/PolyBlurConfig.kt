@@ -65,6 +65,8 @@ object PolyBlurConfig : KtConfig(
         hideIf(::blurHand) { blurType == 2 }
         hideIf(::handBlurStrength) { blurType != 2 }
         hideIf(::motionBlurSamples) { blurType == 0 }
+        hideIf(::velocityBuffer) { blurType == 0 }
+        hideIf(::translationParallax) { blurType == 0 }
         //? if =1.8.9 {
         /*hideIf(::velocityBuffer) { true }
         hideIf(::translationParallax) { true }
