@@ -89,11 +89,8 @@ object HybridHandPhosphor {
 
     private fun renderInner(renderTarget: RenderTarget) {
         if (BlurPrewarm.failed) return
-        // the frame would come out unchanged, so skip it and re-prime the history once the hand moves again
-        if (HybridIdle.skipping) {
-            RenderTargetTracker.requireBootstrap()
-            return
-        }
+        // the frame would come out unchanged; history still holds the resting hand for when it moves again
+        if (HybridIdle.skipping) return
         if (!RenderTargetTracker.isAttachmentInSync(renderTarget)) {
             RenderTargetTracker.requireBootstrap()
             return
@@ -192,7 +189,10 @@ object HybridHandPhosphor {
 
     @JvmStatic
     fun render(renderTarget: RenderTarget) {
-        if (HybridIdle.skipping) return
+        if (HybridIdle.skipping) {
+            lastFrame = FrameClock.frame
+            return
+        }
         if (renderTarget.viewWidth != prevWidth || renderTarget.viewHeight != prevHeight) return
         val shader = postChain ?: return
         val bootstrap = FrameClock.frame != lastFrame + 1
