@@ -7,7 +7,7 @@ PolyBlur adds motion blur to Minecraft, with three blur types to pick from.
 
 - Phosphor blends each frame into the next for the classic trail effect
 - Unity blurs along the direction your camera moves
-- Hybrid uses Unity for the world and Phosphor for your held item (not on 1.21.5 yet)
+- Hybrid uses Unity for the world and Phosphor for your held item
 
 Other things you can do:
 
@@ -21,7 +21,7 @@ Other things you can do:
 ## Supported versions
 
 - Minecraft 1.8.9 on Ornithe.
-- Minecraft 1.21.1-26.3 on Fabric.
+- Minecraft 1.21.1, 1.21.11, and 26.1-26.3 on Fabric.
 
 PolyBlur needs [OneConfig](https://modrinth.com/mod/oneconfig) and Fabric Language Kotlin.
 

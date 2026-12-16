@@ -3,7 +3,7 @@ package org.polyfrost.polyblur.client.blur.motion
 //? if >1.21.5 {
 import com.mojang.blaze3d.pipeline.RenderTarget
 import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.renderpearl.api.pipeline.RenderPipeline
+import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.renderpearl.api.pipeline.UniformType
 import org.polyfrost.polyblur.PolyBlurConstants
 import org.polyfrost.polyblur.client.PolyBlurConfig
@@ -20,7 +20,7 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
 import java.util.Optional
 //?} else {
 /*import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.renderpearl.api.vertex.VertexFormat
+import com.mojang.blaze3d.vertex.VertexFormat
 import java.util.OptionalInt
 *///?}
 
@@ -29,7 +29,8 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState
 //?} else
 //import com.mojang.blaze3d.platform.DepthTestFunction
 
-//? if >=1.21.11
+//? if >=26.4
+import net.minecraft.client.renderer.RenderPassLayouts
 import org.polyfrost.polyblur.client.blur.phosphor.BlurSampler
 
 /** pass 2 runs after the hand and before the GUI */
@@ -39,12 +40,7 @@ object MotionBlurReproject {
     private val pipeline by lazy {
         RenderPipeline.builder()
             .withLocation(location(PolyBlurConstants.ID, "unity_motion_blur_reproject_pipeline"))
-            //? if >=1.21.10 {
-            .withVertexShader("core/screenquad")
-            //?}
-            //? if <1.21.10 {
-            /*.withVertexShader(location(PolyBlurConstants.ID, "core/fullscreen_quad"))
-            *///?}
+            .withVertexShader("core/screentriangle")
             .withFragmentShader(location(PolyBlurConstants.ID, "post/unity_motion_blur_reproject"))
             //? if >=26.2 {
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
@@ -65,9 +61,6 @@ object MotionBlurReproject {
             //?}
             //? if >=1.21.10 && <26.2 {
             /*.withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
-            *///?}
-            //? if <1.21.10 {
-            /*.withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
             *///?}
             //? if >=26.1 && <26.2 {
             /*.withColorTargetState(ColorTargetState.DEFAULT)
@@ -118,6 +111,8 @@ object MotionBlurReproject {
         // all targets here are allocated with a color attachment
         RenderSystem.getDevice().createCommandEncoder().createRenderPass(
             { "PolyBlur/MotionReproject" },
+            //? if >=26.4
+            RenderPassLayouts.COLOR_ONLY,
             tempTarget.getColorTextureView()!!,
             //? if >=26.2 {
             Optional.empty()
@@ -127,19 +122,17 @@ object MotionBlurReproject {
             *///?}
         ).use { renderPass ->
             //? if >=26.3 {
-            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline))
+            //~ if >=26.4 '(pipeline)' -> '(pipeline, renderPass.activeSubpass())'
+            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()))
             //?} else {
             /*renderPass.setPipeline(pipeline)
             *///?}
             //? if >=26.3 {
             renderPass.setUniform("DiffuseSampler", renderTarget.getColorTextureView()!!, BlurSampler.linearClamp)
             renderPass.setUniform("VelocitySampler", velTarget.getColorTextureView()!!, BlurSampler.linearClamp)
-            //?} elif >=1.21.11 {
+            //?} else {
             /*renderPass.bindTexture("DiffuseSampler", renderTarget.getColorTextureView()!!, BlurSampler.linearClamp)
             renderPass.bindTexture("VelocitySampler", velTarget.getColorTextureView()!!, BlurSampler.linearClamp)
-            *///?} else {
-            /*renderPass.bindSampler("DiffuseSampler", renderTarget.getColorTextureView()!!)
-            renderPass.bindSampler("VelocitySampler", velTarget.getColorTextureView()!!)
             *///?}
             renderPass.setUniform("BlurConfig", MotionReprojectUniforms.buffer)
             FullscreenPass.draw(renderPass)

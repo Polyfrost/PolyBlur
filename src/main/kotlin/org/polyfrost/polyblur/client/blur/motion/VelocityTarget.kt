@@ -7,9 +7,6 @@ import com.mojang.blaze3d.pipeline.TextureTarget
 //? if >=26.2
 import com.mojang.renderpearl.api.GpuFormat
 
-//? if >=1.21.5 && <1.21.11
-//import com.mojang.renderpearl.api.textures.FilterMode
-
 //? if <1.21.5
 //import org.lwjgl.opengl.GL11
 
@@ -34,13 +31,9 @@ object VelocityTarget {
         /*TextureTarget("PolyBlur Velocity", width, height, false, GpuFormat.RGBA8_UNORM)
         *///?} elif >=1.21.5 {
         /*TextureTarget("PolyBlur Velocity", width, height, false)
-        *///?} elif =1.21.4 {
-        /*TextureTarget(width, height, false)
         *///?} else {
         /*TextureTarget(width, height, false, Minecraft.ON_OSX)
         *///?}
-        //? if >=1.21.5 && <1.21.11
-        //target.setFilterMode(FilterMode.LINEAR)
         //? if <1.21.5 {
         /*target.setFilterMode(GL11.GL_LINEAR)
         // zero velocity encodes to the middle of the range, so the history buffer must not start black
@@ -48,8 +41,6 @@ object VelocityTarget {
         *///?}
         //? if =1.21.1
         //target.clear(Minecraft.ON_OSX)
-        //? if =1.21.4
-        //target.clear()
         return target
     }
 
