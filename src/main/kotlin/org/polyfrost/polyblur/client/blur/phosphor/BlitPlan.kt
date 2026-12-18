@@ -1,7 +1,6 @@
 package org.polyfrost.polyblur.client.blur.phosphor
 
 enum class BlitPlan {
-    COPY,
     DRAW,
     SKIP,
 }
@@ -28,9 +27,5 @@ fun planBlit(
         return BlitPlan.SKIP
     }
 
-    return if (srcTextureWidth == dstTextureWidth && srcTextureHeight == dstTextureHeight) {
-        BlitPlan.COPY
-    } else {
-        BlitPlan.DRAW
-    }
+    return BlitPlan.DRAW
 }
