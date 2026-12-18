@@ -16,8 +16,13 @@ layout(location = 0) out vec4 fragColor;
 //?}
 
 layout(std140) uniform MotionBlurConfig {
-    vec2 Velocity;
-    float Samples;
+    vec4 Reproj0;
+    vec4 Reproj1;
+    vec4 Reproj2;
+    float VelScale;
+    float Intensity;
+    float SampleScale;
+    float MaxSamples;
     float Jitter;
 };
 
@@ -26,11 +31,23 @@ float gnoise(vec2 p) {
 }
 
 void main() {
-    int n = int(Samples);
-    if (n < 2 || dot(Velocity, Velocity) < 1e-9) {
+    vec2 ndc = texCoord * 2.0 - 1.0;
+    vec3 p = vec3(ndc, 1.0);
+    vec3 prev = vec3(dot(Reproj0.xyz, p), dot(Reproj1.xyz, p), dot(Reproj2.xyz, p));
+    vec2 vel = (ndc - prev.xy / max(prev.z, 1e-4)) * VelScale;
+
+    float len = length(vel);
+    if (len < 1e-5) {
         fragColor = textureLod(DiffuseSampler, texCoord, 0.0);
         return;
     }
+    if (len > Intensity) {
+        vel *= Intensity / len;
+        len = Intensity;
+    }
+
+    float pixels = length(vel * vec2(textureSize(DiffuseSampler, 0)));
+    int n = int(clamp(min(4.0 + len * SampleScale, pixels), 4.0, MaxSamples));
 
     float j = (gnoise(gl_FragCoord.xy) - 0.5) * Jitter;
     vec3 acc = vec3(0.0);
@@ -38,7 +55,7 @@ void main() {
     for (int i = 0; i < n; i++) {
         float t = (float(i) + 0.5 + j) / float(n) - 0.5;
         float w = 1.0 - abs(t) * 2.0;
-        acc += textureLod(DiffuseSampler, texCoord + Velocity * t, 0.0).rgb * w;
+        acc += textureLod(DiffuseSampler, texCoord + vel * t, 0.0).rgb * w;
         total += w;
     }
 
