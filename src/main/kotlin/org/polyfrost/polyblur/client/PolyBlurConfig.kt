@@ -54,6 +54,11 @@ object PolyBlurConfig : KtConfig(
         name = "Translation Parallax",
         description = "Also blurs when you walk around, not only when you turn the camera."
     )
+    var naturalShutter by switch(
+        def = false,
+        name = "Natural",
+        description = "Blurs over one monitor refresh, like the Natural Motion Blur mod. Longer trails that look the same at any FPS."
+    )
     var blurHand by switch(
         def = true,
         name = "Blur Hand",
@@ -62,6 +67,10 @@ object PolyBlurConfig : KtConfig(
 
     init {
         hideIf(::phosphorMode) { blurType != 0 && blurType != 2 }
+        //? if =1.21.1 {
+        /*hideIf(::naturalShutter) { blurType != 1 }
+        *///?} else
+        hideIf(::naturalShutter) { blurType == 0 }
         hideIf(::blurHand) { blurType == 2 }
         hideIf(::handBlurStrength) { blurType != 2 }
         //? if =1.8.9 {
