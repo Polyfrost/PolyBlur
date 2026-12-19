@@ -12,8 +12,14 @@ class BlitPlanTest {
         assertEquals(
             BlitPlan.COPY,
             planBlit(
-                srcWidth = 1920, srcHeight = 1080, srcTextureWidth = 1920, srcTextureHeight = 1080,
-                dstWidth = 1920, dstHeight = 1080, dstTextureWidth = 1920, dstTextureHeight = 1080,
+                srcWidth = 1920,
+                srcHeight = 1080,
+                srcTextureWidth = 1920,
+                srcTextureHeight = 1080,
+                dstWidth = 1920,
+                dstHeight = 1080,
+                dstTextureWidth = 1920,
+                dstTextureHeight = 1080,
             )
         )
     }
@@ -23,8 +29,14 @@ class BlitPlanTest {
         assertEquals(
             BlitPlan.DRAW,
             planBlit(
-                srcWidth = 1920, srcHeight = 1080, srcTextureWidth = 1920, srcTextureHeight = 1080,
-                dstWidth = 960, dstHeight = 540, dstTextureWidth = 960, dstTextureHeight = 540,
+                srcWidth = 1920,
+                srcHeight = 1080,
+                srcTextureWidth = 1920,
+                srcTextureHeight = 1080,
+                dstWidth = 960,
+                dstHeight = 540,
+                dstTextureWidth = 960,
+                dstTextureHeight = 540,
             )
         )
     }
@@ -35,8 +47,14 @@ class BlitPlanTest {
         assertEquals(
             BlitPlan.SKIP,
             planBlit(
-                srcWidth = 1920, srcHeight = 1080, srcTextureWidth = 1920, srcTextureHeight = 1080,
-                dstWidth = 1920, dstHeight = 1080, dstTextureWidth = 10, dstTextureHeight = 10,
+                srcWidth = 1920,
+                srcHeight = 1080,
+                srcTextureWidth = 1920,
+                srcTextureHeight = 1080,
+                dstWidth = 1920,
+                dstHeight = 1080,
+                dstTextureWidth = 10,
+                dstTextureHeight = 10,
             )
         )
     }
@@ -46,8 +64,14 @@ class BlitPlanTest {
         assertEquals(
             BlitPlan.SKIP,
             planBlit(
-                srcWidth = 1920, srcHeight = 1080, srcTextureWidth = 10, srcTextureHeight = 10,
-                dstWidth = 1920, dstHeight = 1080, dstTextureWidth = 1920, dstTextureHeight = 1080,
+                srcWidth = 1920,
+                srcHeight = 1080,
+                srcTextureWidth = 10,
+                srcTextureHeight = 10,
+                dstWidth = 1920,
+                dstHeight = 1080,
+                dstTextureWidth = 1920,
+                dstTextureHeight = 1080,
             )
         )
     }
@@ -57,8 +81,14 @@ class BlitPlanTest {
         assertEquals(
             BlitPlan.SKIP,
             planBlit(
-                srcWidth = 1920, srcHeight = 1080, srcTextureWidth = 1920, srcTextureHeight = 1080,
-                dstWidth = 1280, dstHeight = 720, dstTextureWidth = 1920, dstTextureHeight = 1080,
+                srcWidth = 1920,
+                srcHeight = 1080,
+                srcTextureWidth = 1920,
+                srcTextureHeight = 1080,
+                dstWidth = 1280,
+                dstHeight = 720,
+                dstTextureWidth = 1920,
+                dstTextureHeight = 1080,
             )
         )
     }
@@ -68,8 +98,14 @@ class BlitPlanTest {
         assertEquals(
             BlitPlan.SKIP,
             planBlit(
-                srcWidth = 0, srcHeight = 0, srcTextureWidth = 0, srcTextureHeight = 0,
-                dstWidth = 0, dstHeight = 0, dstTextureWidth = 0, dstTextureHeight = 0,
+                srcWidth = 0,
+                srcHeight = 0,
+                srcTextureWidth = 0,
+                srcTextureHeight = 0,
+                dstWidth = 0,
+                dstHeight = 0,
+                dstTextureWidth = 0,
+                dstTextureHeight = 0,
             )
         )
     }

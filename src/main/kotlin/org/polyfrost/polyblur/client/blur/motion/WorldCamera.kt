@@ -20,17 +20,25 @@ object WorldCamera {
 
     private val curVPm = Matrix4f()
     private val prevVPm = Matrix4f()
-    private var curX = 0.0; private var curY = 0.0; private var curZ = 0.0
-    private var prevX = 0.0; private var prevY = 0.0; private var prevZ = 0.0
+    private var curX = 0.0
+    private var curY = 0.0
+    private var curZ = 0.0
+    private var prevX = 0.0
+    private var prevY = 0.0
+    private var prevZ = 0.0
     private var captures = 0
     private var velocityBound = MAX_ENCODED_OFFSET
 
     fun capture(view: Matrix4f, proj: Matrix4f, pos: Vec3) {
         prevVPm.set(curVPm)
-        prevX = curX; prevY = curY; prevZ = curZ
+        prevX = curX
+        prevY = curY
+        prevZ = curZ
 
         curVPm.set(proj).mul(view)
-        curX = pos.x; curY = pos.y; curZ = pos.z
+        curX = pos.x
+        curY = pos.y
+        curZ = pos.z
 
         if (captures < 2) captures++
 
@@ -56,8 +64,8 @@ object WorldCamera {
         if (!curVPm.equals(prevVPm, ROTATION_EPSILON)) return false
         if (!PolyBlurConfig.translationParallax) return true
         return abs(deltaX) < POSITION_EPSILON &&
-                abs(deltaY) < POSITION_EPSILON &&
-                abs(deltaZ) < POSITION_EPSILON
+            abs(deltaY) < POSITION_EPSILON &&
+            abs(deltaZ) < POSITION_EPSILON
     }
 
     fun invCurVP(dst: Matrix4f): Matrix4f = dst.set(curVPm).invert()
