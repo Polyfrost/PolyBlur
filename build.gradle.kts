@@ -176,32 +176,6 @@ tasks {
     }
 
     processResources {
-        val postEffectJson = """
-            {
-                "targets": {},
-                "passes": [
-                    {
-                        "vertex_shader": "minecraft:core/screenquad",
-                        "fragment_shader": "polyblur:post/phosphor_motion_blur",
-                        "inputs": [
-                            { "sampler_name": "Diffuse", "target": "minecraft:main" },
-                            { "sampler_name": "Prev", "target": "polyblur:previous" }
-                        ],
-                        "uniforms": {
-                            "BlurConfig": [
-                                {
-                                    "name": "Strength",
-                                    "type": "float",
-                                    "value": 0.4
-                                }
-                            ]
-                        },
-                        "output": "minecraft:main"
-                    }
-                ]
-            }
-        """.trimIndent()
-
         val props = mapOf(
             "mod_id" to modid,
             "mod_name" to modname,
@@ -213,14 +187,10 @@ tasks {
         )
 
         inputs.properties(props)
-        inputs.property("postEffectJson", postEffectJson)
 
         filesMatching(listOf("fabric.mod.json", "mixins.$modid.json")) {
             expand(props)
         }
-
-        exclude("assets/polyblur/post_effect/phosphor_motion_blur.json")
-        exclude("assets/polyblur/post_effect/unity_motion_blur.json")
 
         if (isOrnithe) {
             exclude(
@@ -237,14 +207,6 @@ tasks {
             if (mcversion != "1.21.1") {
                 exclude("assets/minecraft/shaders/**")
             }
-        }
-
-        doLast {
-            if (isOrnithe) return@doLast
-
-            val output = destinationDir.resolve("assets/polyblur/post_effect/phosphor_motion_blur.json")
-            output.parentFile.mkdirs()
-            output.writeText("$postEffectJson\n")
         }
     }
 
