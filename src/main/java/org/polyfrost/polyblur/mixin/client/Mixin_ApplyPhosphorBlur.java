@@ -5,8 +5,6 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
-//? if >1.21.1
-import com.mojang.blaze3d.resource.CrossFrameResourcePool;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 //? if >1.8.9 && <1.21.11
 //import com.mojang.blaze3d.systems.RenderSystem;
@@ -22,7 +20,7 @@ import org.polyfrost.polyblur.client.blur.phosphor.PhosphorBlur;
 import org.polyfrost.polyblur.client.blur.phosphor.HybridHandPhosphor;
 import org.polyfrost.polyblur.client.blur.motion.MotionBlur;
 //? if >1.21.1
-import org.polyfrost.polyblur.client.blur.motion.ResourcePoolHolder;
+import org.polyfrost.polyblur.client.blur.motion.MainTargetHolder;
 //? if >1.8.9 {
 import org.polyfrost.polyblur.client.blur.motion.MotionBlurReproject;
 import org.polyfrost.polyblur.client.blur.motion.WorldCamera;
@@ -36,8 +34,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GameRenderer.class)
 public class Mixin_ApplyPhosphorBlur {
     @Shadow private Minecraft minecraft;
-    //? if >1.21.1
-    @Shadow @Final private CrossFrameResourcePool resourcePool;
     //? if >=26.2
     @Shadow @Final private RenderTarget mainRenderTarget;
 
@@ -153,7 +149,7 @@ public class Mixin_ApplyPhosphorBlur {
         *///?}
         if (blurType == 0) {
             if (PolyBlurConfig.INSTANCE.getBlurHand()) {
-                PhosphorBlur.render(target, this.resourcePool);
+                PhosphorBlur.render(target);
             }
             return;
         }
@@ -169,7 +165,7 @@ public class Mixin_ApplyPhosphorBlur {
             }
         }
         else {
-            MotionBlur.render(target, this.resourcePool);
+            MotionBlur.render(target);
         }
     }
     //?}
@@ -177,16 +173,15 @@ public class Mixin_ApplyPhosphorBlur {
     //? if >1.21.1 {
     @Inject(method = "render", at = @At("HEAD"))
     //? if >=26.3 {
-    private void polyblur$stashResourcePool(CallbackInfo ci) {
+    private void polyblur$stashMainTarget(CallbackInfo ci) {
     //?} else {
-    /*private void polyblur$stashResourcePool(DeltaTracker deltaTracker, boolean tick, CallbackInfo ci) {
+    /*private void polyblur$stashMainTarget(DeltaTracker deltaTracker, boolean tick, CallbackInfo ci) {
     *///?}
         if (PolyBlurConfig.INSTANCE.isEnabled()) BlurPrewarm.run();
-        ResourcePoolHolder.INSTANCE.setPool(this.resourcePool);
         //? if >=26.2 {
-        ResourcePoolHolder.INSTANCE.setMainTarget(this.mainRenderTarget);
+        MainTargetHolder.INSTANCE.setMainTarget(this.mainRenderTarget);
         //?} else {
-        /*ResourcePoolHolder.INSTANCE.setMainTarget(this.minecraft.getMainRenderTarget());
+        /*MainTargetHolder.INSTANCE.setMainTarget(this.minecraft.getMainRenderTarget());
         *///?}
     }
     //?}

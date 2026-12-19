@@ -202,7 +202,6 @@ fun PostChain.processLegacy(passes: IntRange? = null) {
 
 //? if >1.21.5 {
 import com.mojang.blaze3d.pipeline.RenderTarget
-import com.mojang.blaze3d.resource.CrossFrameResourcePool
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.renderpearl.api.pipeline.UniformType
@@ -283,9 +282,7 @@ object PhosphorBlur {
     internal fun prewarm() = BlurPrewarm.compile(pipeline)
 
     @JvmStatic
-    // the pool is only used by the 1.21.4/1.21.5 variants, kept so the mixin call sites stay shared
-    @Suppress("UNUSED_PARAMETER")
-    fun render(renderTarget: RenderTarget, resourcePool: CrossFrameResourcePool) =
+    fun render(renderTarget: RenderTarget) =
         // BlurProfiler.section("phosphor") { renderInner(renderTarget) }
         renderInner(renderTarget)
 
