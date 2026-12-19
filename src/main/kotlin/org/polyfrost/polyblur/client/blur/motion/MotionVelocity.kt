@@ -71,7 +71,7 @@ object MotionVelocity {
         prevPitch = pitch
 
         //? if >1.8.9 {
-        val fovV = mc.options.fov().get().toInt().toFloat().coerceAtLeast(1f)
+        val fovV = mc.options.fov().get().toFloat().coerceAtLeast(1f)
         //?} else
         //val fovV = mc.options.fov.coerceAtLeast(1f)
         val aspect = if (height > 0) width.toFloat() / height.toFloat() else 1f

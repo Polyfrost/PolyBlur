@@ -153,7 +153,7 @@ object MotionBlur {
             { "PolyBlur/Motion" },
             //? if >=26.4
             RenderPassLayouts.COLOR_ONLY,
-            tempTarget.getColorTextureView()!!,
+            checkNotNull(tempTarget.getColorTextureView()),
             //? if >=26.2 {
             Optional.empty()
             //?}
@@ -169,9 +169,9 @@ object MotionBlur {
             *///?}
 
             //? if >=26.3 {
-            renderPass.setUniform("DiffuseSampler", renderTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            renderPass.setUniform("DiffuseSampler", checkNotNull(renderTarget.getColorTextureView()), BlurSampler.linearClamp)
             //?} else {
-            /*renderPass.bindTexture("DiffuseSampler", renderTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            /*renderPass.bindTexture("DiffuseSampler", checkNotNull(renderTarget.getColorTextureView()), BlurSampler.linearClamp)
             *///?}
 
             renderPass.setUniform("MotionBlurConfig", MotionBlurUniforms.buffer)

@@ -59,7 +59,7 @@ public class Mixin_ApplyPhosphorBlur {
             //? if =1.8.9 {
             /*at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/render/GameRenderer;renderWorld(FJ)V",
+                    target = "Lnet/minecraft/client/renderer/GameRenderer;renderWorld(FJ)V",
                     shift = At.Shift.AFTER
             )
             *///?} elif =1.21.1 {
@@ -89,14 +89,14 @@ public class Mixin_ApplyPhosphorBlur {
     *///?} else {
     /*private void polyblur$applyPhosphorBlur(float tickDelta, long startTime, CallbackInfo ci) {
     *///?}
-        //~ if =1.8.9 'level' -> 'world', 'getConnection' -> 'getNetworkHandler'
         if (!PolyBlurConfig.INSTANCE.isEnabled() || this.minecraft.level == null || this.minecraft.getConnection() == null) {
             return;
         }
 
         //? if >1.8.9 && <1.21.11
         //RenderSystem.resetTextureMatrix();
-        boolean useMotion = PolyBlurConfig.INSTANCE.getBlurType() == 1;
+        //? if <=1.21.1
+        //boolean useMotion = PolyBlurConfig.INSTANCE.getBlurType() == 1;
         //? if =1.8.9 {
         /*if (!GLX.usePostProcess) return;
         RenderTarget target = this.minecraft.getMainRenderTarget();
@@ -142,16 +142,13 @@ public class Mixin_ApplyPhosphorBlur {
     //?} else {
     /*private void polyblur$applyReprojectBlur(DeltaTracker deltaTracker, boolean tick, CallbackInfo ci) {
     *///?}
-        //~ if =1.8.9 'level' -> 'world', 'getConnection' -> 'getNetworkHandler'
         if (!PolyBlurConfig.INSTANCE.isEnabled() || this.minecraft.level == null || this.minecraft.getConnection() == null) {
             return;
         }
         int blurType = PolyBlurConfig.INSTANCE.getBlurType();
         //? if >=26.2 {
         RenderTarget target = this.mainRenderTarget;
-        //?} elif >1.8.9 {
-        /*RenderTarget target = this.minecraft.getMainRenderTarget();
-        *///?} else {
+        //?} else {
         /*RenderTarget target = this.minecraft.getMainRenderTarget();
         *///?}
         if (blurType == 0) {
@@ -188,9 +185,7 @@ public class Mixin_ApplyPhosphorBlur {
         ResourcePoolHolder.INSTANCE.setPool(this.resourcePool);
         //? if >=26.2 {
         ResourcePoolHolder.INSTANCE.setMainTarget(this.mainRenderTarget);
-        //?} elif >1.8.9 {
-        /*ResourcePoolHolder.INSTANCE.setMainTarget(this.minecraft.getMainRenderTarget());
-        *///?} else {
+        //?} else {
         /*ResourcePoolHolder.INSTANCE.setMainTarget(this.minecraft.getMainRenderTarget());
         *///?}
     }

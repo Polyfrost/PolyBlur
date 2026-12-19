@@ -16,7 +16,6 @@ import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL13
 import org.lwjgl.opengl.GL14
 import org.polyfrost.polyblur.client.blur.FrameClock
-import org.polyfrost.polyblur.mixin.client.PostChainAccessor
 *///?}
 
 //? if =1.8.9 {
@@ -41,7 +40,7 @@ import org.polyfrost.polyblur.mixin.client.PostChainAccessor
             previous?.destroyBuffers()
             previous = RenderTarget(width, height, false)
         }
-        val prev = previous!!
+        val prev = checkNotNull(previous)
         val continuous = !resized && FrameClock.frame - lastFrame in 0..1
         lastFrame = FrameClock.frame
 
@@ -172,7 +171,7 @@ object PhosphorBlur {
 
 //? if =1.8.9 {
 /*fun PostChain.setUniform(name: String, value: Float) {
-    for (pass in (this as PostChainAccessor).passes) {
+    for (pass in passes) {
         pass.effect.getUniform(name)?.set(value)
     }
 }
@@ -183,7 +182,7 @@ fun PostChain.processLegacy(passes: IntRange? = null) {
     GlStateManager.matrixMode(GL11.GL_TEXTURE)
     GlStateManager.pushMatrix()
     GlStateManager.loadIdentity()
-    if (passes == null) process(0f) else (this as PostChainAccessor).passes.slice(passes).forEach { it.process(0f) }
+    if (passes == null) process(0f) else this.passes.slice(passes).forEach { it.process(0f) }
     GlStateManager.popMatrix()
     GlStateManager.matrixMode(GL11.GL_MODELVIEW)
     for (unit in MAX_SAMPLER_UNIT downTo 1) {
@@ -196,7 +195,7 @@ fun PostChain.processLegacy(passes: IntRange? = null) {
     GlStateManager.disableBlend()
     GlStateManager.enableDepthTest()
     GlStateManager.enableAlphaTest()
-    Minecraft.getInstance().renderTarget.bindWrite(true)
+    Minecraft.getInstance().mainRenderTarget.bindWrite(true)
 }
 *///?}
 *///?}
@@ -314,7 +313,7 @@ object PhosphorBlur {
             { "PolyBlur/Phosphor" },
             //? if >=26.4
             RenderPassLayouts.COLOR_ONLY,
-            tempTarget.getColorTextureView()!!,
+            checkNotNull(tempTarget.getColorTextureView()),
             //? if >=26.2 {
             Optional.empty()
             //?}
@@ -330,14 +329,14 @@ object PhosphorBlur {
             *///?}
 
             //? if >=26.3 {
-            renderPass.setUniform("DiffuseSampler", renderTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            renderPass.setUniform("DiffuseSampler", checkNotNull(renderTarget.getColorTextureView()), BlurSampler.linearClamp)
             //?} else {
-            /*renderPass.bindTexture("DiffuseSampler", renderTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            /*renderPass.bindTexture("DiffuseSampler", checkNotNull(renderTarget.getColorTextureView()), BlurSampler.linearClamp)
             *///?}
             //? if >=26.3 {
-            renderPass.setUniform("PrevSampler", prevTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            renderPass.setUniform("PrevSampler", checkNotNull(prevTarget.getColorTextureView()), BlurSampler.linearClamp)
             //?} else {
-            /*renderPass.bindTexture("PrevSampler", prevTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            /*renderPass.bindTexture("PrevSampler", checkNotNull(prevTarget.getColorTextureView()), BlurSampler.linearClamp)
             *///?}
 
             renderPass.setUniform("BlurConfig", PhosphorBlurUniforms.buffer)

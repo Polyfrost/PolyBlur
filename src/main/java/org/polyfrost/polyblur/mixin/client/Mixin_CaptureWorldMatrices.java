@@ -35,6 +35,7 @@ import org.polyfrost.polyblur.client.blur.motion.ResourcePoolHolder;
 import org.polyfrost.polyblur.client.blur.motion.WorldCamera;
 import org.polyfrost.polyblur.client.blur.phosphor.PhosphorBlur;
 import org.polyfrost.polyblur.client.blur.phosphor.WorldSnapshotTracker;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -59,6 +60,7 @@ import org.polyfrost.polyblur.client.blur.motion.ResourcePoolHolder;
 import org.polyfrost.polyblur.client.blur.motion.WorldCamera;
 import org.polyfrost.polyblur.client.blur.phosphor.PhosphorBlur;
 import org.polyfrost.polyblur.client.blur.phosphor.WorldSnapshotTracker;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -173,7 +175,7 @@ public class Mixin_CaptureWorldMatrices {
     *///?}
 
     //? if >=26.1 && <26.2 {
-    
+
     /*@Inject(method = "renderLevel", at = @At("RETURN"))
     private void polyblur$captureWorldMatrices(
             GraphicsResourceAllocator allocator,
@@ -229,7 +231,8 @@ public class Mixin_CaptureWorldMatrices {
     *///?}
 
     //? if >1.21.5 && <26.1 {
-    /*private void polyblur$runMotion(Matrix4f view, Matrix4f projection, Camera camera) {
+    /*@Unique
+    private void polyblur$runMotion(Matrix4f view, Matrix4f projection, Camera camera) {
         WorldCamera.INSTANCE.capture(view, projection,
                 camera.position()
         );
@@ -289,6 +292,7 @@ public class Mixin_CaptureWorldMatrices {
     *///?}
 
     //? if >=26.1 {
+    @Unique
     private void polyblur$runMotion(CameraRenderState camera) {
         WorldCamera.INSTANCE.capture(camera.viewRotationMatrix, camera.projectionMatrix, camera.pos);
 

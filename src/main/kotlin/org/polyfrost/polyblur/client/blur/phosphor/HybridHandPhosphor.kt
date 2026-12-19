@@ -116,7 +116,7 @@ object HybridHandPhosphor {
             { "PolyBlur/HybridHand" },
             //? if >=26.4
             RenderPassLayouts.COLOR_ONLY,
-            tempTarget.getColorTextureView()!!,
+            checkNotNull(tempTarget.getColorTextureView()),
             //? if >=26.2 {
             Optional.empty()
             //?}
@@ -132,13 +132,13 @@ object HybridHandPhosphor {
             *///?}
 
             //? if >=26.3 {
-            renderPass.setUniform("DiffuseSampler", renderTarget.getColorTextureView()!!, BlurSampler.linearClamp)
-            renderPass.setUniform("PrevSampler", prevTarget.getColorTextureView()!!, BlurSampler.linearClamp)
-            renderPass.setUniform("WorldSampler", worldTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            renderPass.setUniform("DiffuseSampler", checkNotNull(renderTarget.getColorTextureView()), BlurSampler.linearClamp)
+            renderPass.setUniform("PrevSampler", checkNotNull(prevTarget.getColorTextureView()), BlurSampler.linearClamp)
+            renderPass.setUniform("WorldSampler", checkNotNull(worldTarget.getColorTextureView()), BlurSampler.linearClamp)
             //?} else {
-            /*renderPass.bindTexture("DiffuseSampler", renderTarget.getColorTextureView()!!, BlurSampler.linearClamp)
-            renderPass.bindTexture("PrevSampler", prevTarget.getColorTextureView()!!, BlurSampler.linearClamp)
-            renderPass.bindTexture("WorldSampler", worldTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            /*renderPass.bindTexture("DiffuseSampler", checkNotNull(renderTarget.getColorTextureView()), BlurSampler.linearClamp)
+            renderPass.bindTexture("PrevSampler", checkNotNull(prevTarget.getColorTextureView()), BlurSampler.linearClamp)
+            renderPass.bindTexture("WorldSampler", checkNotNull(worldTarget.getColorTextureView()), BlurSampler.linearClamp)
             *///?}
 
             renderPass.setUniform("BlurConfig", PhosphorBlurUniforms.buffer)
