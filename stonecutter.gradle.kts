@@ -17,9 +17,6 @@ stonecutter parameters {
         string(eval(current.version, ">=1.21.10")) {
             replace("#version 150", "#version 330")
         }
-        string(eval(current.version, "= 1.8.9")) {
-            replace("com.mojang.blaze3d.platform.GlStateManager", "net.minecraft.client.render.platform.GlStateManager")
-        }
         string(eval(current.version, ">= 26.3")) {
             replace("com.mojang.blaze3d.GpuFormat", "com.mojang.renderpearl.api.GpuFormat")
             replace("com.mojang.blaze3d.PrimitiveTopology", "com.mojang.renderpearl.api.pipeline.PrimitiveTopology")
