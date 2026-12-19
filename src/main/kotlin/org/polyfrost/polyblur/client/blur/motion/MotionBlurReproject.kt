@@ -113,7 +113,7 @@ object MotionBlurReproject {
             { "PolyBlur/MotionReproject" },
             //? if >=26.4
             RenderPassLayouts.COLOR_ONLY,
-            tempTarget.getColorTextureView()!!,
+            checkNotNull(tempTarget.getColorTextureView()),
             //? if >=26.2 {
             Optional.empty()
             //?}
@@ -128,11 +128,11 @@ object MotionBlurReproject {
             /*renderPass.setPipeline(pipeline)
             *///?}
             //? if >=26.3 {
-            renderPass.setUniform("DiffuseSampler", renderTarget.getColorTextureView()!!, BlurSampler.linearClamp)
-            renderPass.setUniform("VelocitySampler", velTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            renderPass.setUniform("DiffuseSampler", checkNotNull(renderTarget.getColorTextureView()), BlurSampler.linearClamp)
+            renderPass.setUniform("VelocitySampler", checkNotNull(velTarget.getColorTextureView()), BlurSampler.linearClamp)
             //?} else {
-            /*renderPass.bindTexture("DiffuseSampler", renderTarget.getColorTextureView()!!, BlurSampler.linearClamp)
-            renderPass.bindTexture("VelocitySampler", velTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            /*renderPass.bindTexture("DiffuseSampler", checkNotNull(renderTarget.getColorTextureView()), BlurSampler.linearClamp)
+            renderPass.bindTexture("VelocitySampler", checkNotNull(velTarget.getColorTextureView()), BlurSampler.linearClamp)
             *///?}
             renderPass.setUniform("BlurConfig", MotionReprojectUniforms.buffer)
             FullscreenPass.draw(renderPass)
