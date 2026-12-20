@@ -33,7 +33,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GameRenderer.class)
 public class Mixin_ApplyPhosphorBlur {
-    @Shadow private Minecraft minecraft;
+    @Shadow
+    private Minecraft minecraft;
     //? if >=26.2
     @Shadow @Final private RenderTarget mainRenderTarget;
 
@@ -163,8 +164,7 @@ public class Mixin_ApplyPhosphorBlur {
             if (!WorldCamera.INSTANCE.getVelocitySettled()) {
                 MotionBlurReproject.render(target);
             }
-        }
-        else {
+        } else {
             MotionBlur.render(target);
         }
     }
