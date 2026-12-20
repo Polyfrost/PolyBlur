@@ -172,22 +172,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.1] - 2024-06-30
 
-### Added
-
-- Added a mod icon
-
-### Changed
-
-- Changed the default blur mode to Phosphor Blur
-- Stopped recompiling shaders when the resolution changes
-
 ### Fixed
 
 - Fixed compatibility with SBA / SkyHanni / vanilla glowing shaders
 - Fixed floating point errors at large coordinates
 - Fixed entities disappearing with MonkeyBlur
 
-## [1.0.0] - 2022-11-16
+## [1.0.0] - 2023-11-24
 
 ### Added
 
