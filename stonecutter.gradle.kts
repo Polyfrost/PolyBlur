@@ -5,10 +5,6 @@ plugins {
 
 stonecutter active "26.4-fabric" /* [SC] DO NOT EDIT */
 
-polyfrost {
-    format { ratchetFrom = "origin/main" }
-}
-
 stonecutter parameters {
     // shaders only used on targets below 1.21.9 have no directives and must keep #version 150
     files.exclude("assets/minecraft/shaders/**")
