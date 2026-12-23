@@ -4,3 +4,4 @@ mod.version = "2.2.12"
 
 publish.modrinth = "xT45UG5o"
 publish.curseforge = "1147793"
+publish.github = "Polyfrost/PolyBlur"
