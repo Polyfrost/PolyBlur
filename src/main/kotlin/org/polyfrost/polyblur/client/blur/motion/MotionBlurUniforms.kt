@@ -14,10 +14,7 @@ object MotionBlurUniforms {
         device.createBuffer(
             { "MotionBlur_UBO" },
             GpuBuffer.USAGE_UNIFORM or GpuBuffer.USAGE_MAP_WRITE,
-            //? if >=1.21.11
             blockSize.toLong()
-            //? if <1.21.11
-            //blockSize
         )
     }
 

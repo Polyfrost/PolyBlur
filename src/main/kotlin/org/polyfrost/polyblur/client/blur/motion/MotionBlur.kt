@@ -9,9 +9,9 @@ import org.apache.logging.log4j.LogManager
 import org.polyfrost.polyblur.client.blur.phosphor.location
 import java.io.IOException
 //? if =1.8.9 {
-/^import org.polyfrost.polyblur.client.blur.phosphor.processLegacy
+/*import org.polyfrost.polyblur.client.blur.phosphor.processLegacy
 import org.polyfrost.polyblur.client.blur.phosphor.setUniform
-^///?}
+*///?}
 
 object MotionBlur {
     private val logger = LogManager.getLogger(MotionBlur::class.java)
@@ -60,100 +60,11 @@ object MotionBlur {
 }
 *///?}
 
-//? if =1.21.4 {
-/*import com.google.gson.JsonSyntaxException
-import com.mojang.blaze3d.framegraph.FrameGraphBuilder
-import com.mojang.blaze3d.pipeline.RenderTarget
-import com.mojang.blaze3d.resource.CrossFrameResourcePool
-import net.minecraft.client.Minecraft
-import org.apache.logging.log4j.LogManager
-import org.polyfrost.polyblur.PolyBlurConstants
-import org.polyfrost.polyblur.client.blur.phosphor.location
-
-object MotionBlur {
-    private val logger = LogManager.getLogger(MotionBlur::class.java)
-    private val shaderLocation by lazy { location(PolyBlurConstants.ID, "unity_motion_blur") }
-
-    @JvmStatic
-    fun render(renderTarget: RenderTarget, resourcePool: CrossFrameResourcePool) {
-        val shader = try {
-            Minecraft.getInstance().shaderManager.getPostChain(shaderLocation, MotionTargetBundle.TARGETS)
-        } catch (e: JsonSyntaxException) {
-            logger.error("Could not load motion blur", e)
-            null
-        }
-
-        MotionVelocity.update(renderTarget.viewWidth, renderTarget.viewHeight)
-        shader?.setUniform("VelocityX", MotionVelocity.velX)
-        shader?.setUniform("VelocityY", MotionVelocity.velY)
-        shader?.setUniform("Samples", MotionVelocity.samples)
-        shader?.setUniform("Jitter", MotionVelocity.JITTER)
-
-        val builder = FrameGraphBuilder()
-        val targetBundle = MotionTargetBundle(builder.importExternal("main", renderTarget))
-
-        shader?.addToFrame(
-            builder,
-            renderTarget.viewWidth,
-            renderTarget.viewHeight,
-            targetBundle
-        )
-
-        builder.execute(resourcePool)
-    }
-}
-*///?}
-
-//? if =1.21.5 {
-/*import com.google.gson.JsonSyntaxException
-import com.mojang.blaze3d.framegraph.FrameGraphBuilder
-import com.mojang.blaze3d.pipeline.RenderTarget
-import com.mojang.blaze3d.resource.CrossFrameResourcePool
-import net.minecraft.client.Minecraft
-import org.apache.logging.log4j.LogManager
-import org.polyfrost.polyblur.PolyBlurConstants
-import org.polyfrost.polyblur.client.blur.phosphor.location
-
-object MotionBlur {
-    private val logger = LogManager.getLogger(MotionBlur::class.java)
-    private val shaderLocation by lazy { location(PolyBlurConstants.ID, "unity_motion_blur") }
-
-    @JvmStatic
-    fun render(renderTarget: RenderTarget, resourcePool: CrossFrameResourcePool) {
-        val shader = try {
-            Minecraft.getInstance().shaderManager.getPostChain(shaderLocation, MotionTargetBundle.TARGETS)
-        } catch (e: JsonSyntaxException) {
-            logger.error("Could not load motion blur", e)
-            null
-        }
-
-        MotionVelocity.update(renderTarget.viewWidth, renderTarget.viewHeight)
-
-        val builder = FrameGraphBuilder()
-        val targetBundle = MotionTargetBundle(builder.importExternal("main", renderTarget))
-
-        shader?.addToFrame(
-            builder,
-            renderTarget.viewWidth,
-            renderTarget.viewHeight,
-            targetBundle
-        ) { renderPass ->
-            renderPass.setUniform("VelocityX", MotionVelocity.velX)
-            renderPass.setUniform("VelocityY", MotionVelocity.velY)
-            renderPass.setUniform("Samples", MotionVelocity.samples)
-            renderPass.setUniform("Jitter", MotionVelocity.JITTER)
-        }
-
-        builder.execute(resourcePool)
-    }
-}
-*///?}
-
 //? if >1.21.5 {
 import com.mojang.blaze3d.pipeline.RenderTarget
 import com.mojang.blaze3d.resource.CrossFrameResourcePool
 import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.renderpearl.api.pipeline.RenderPipeline
+import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.renderpearl.api.pipeline.UniformType
 import org.polyfrost.polyblur.PolyBlurConstants
 import org.polyfrost.polyblur.client.blur.phosphor.FullscreenPass
@@ -167,7 +78,7 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
 import java.util.Optional
 //?} else {
 /*import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.renderpearl.api.vertex.VertexFormat
+import com.mojang.blaze3d.vertex.VertexFormat
 import java.util.OptionalInt
 *///?}
 
@@ -176,19 +87,15 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState
 //?} else
 //import com.mojang.blaze3d.platform.DepthTestFunction
 
-//? if >=1.21.11
+//? if >=26.4
+import net.minecraft.client.renderer.RenderPassLayouts
 import org.polyfrost.polyblur.client.blur.phosphor.BlurSampler
 
 object MotionBlur {
     private val pipeline by lazy {
         RenderPipeline.builder()
             .withLocation(location(PolyBlurConstants.ID, "unity_motion_blur_pipeline"))
-            //? if >=1.21.10 {
-            .withVertexShader("core/screenquad")
-            //?}
-            //? if <1.21.10 {
-            /*.withVertexShader(location(PolyBlurConstants.ID, "core/fullscreen_quad"))
-            *///?}
+            .withVertexShader("core/screentriangle")
             .withFragmentShader(location(PolyBlurConstants.ID, "post/unity_motion_blur"))
             //? if >=26.2 {
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
@@ -207,9 +114,6 @@ object MotionBlur {
             //?}
             //? if >=1.21.10 && <26.2 {
             /*.withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
-            *///?}
-            //? if <1.21.10 {
-            /*.withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
             *///?}
             //? if >=26.1 && <26.2 {
             /*.withColorTargetState(ColorTargetState.DEFAULT)
@@ -247,6 +151,8 @@ object MotionBlur {
         // all targets here are allocated with a color attachment
         RenderSystem.getDevice().createCommandEncoder().createRenderPass(
             { "PolyBlur/Motion" },
+            //? if >=26.4
+            RenderPassLayouts.COLOR_ONLY,
             tempTarget.getColorTextureView()!!,
             //? if >=26.2 {
             Optional.empty()
@@ -256,17 +162,16 @@ object MotionBlur {
             *///?}
         ).use { renderPass ->
             //? if >=26.3 {
-            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline))
+            //~ if >=26.4 '(pipeline)' -> '(pipeline, renderPass.activeSubpass())'
+            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()))
             //?} else {
             /*renderPass.setPipeline(pipeline)
             *///?}
 
             //? if >=26.3 {
             renderPass.setUniform("DiffuseSampler", renderTarget.getColorTextureView()!!, BlurSampler.linearClamp)
-            //?} elif >=1.21.11 {
+            //?} else {
             /*renderPass.bindTexture("DiffuseSampler", renderTarget.getColorTextureView()!!, BlurSampler.linearClamp)
-            *///?} else {
-            /*renderPass.bindSampler("DiffuseSampler", renderTarget.getColorTextureView()!!)
             *///?}
 
             renderPass.setUniform("MotionBlurConfig", MotionBlurUniforms.buffer)

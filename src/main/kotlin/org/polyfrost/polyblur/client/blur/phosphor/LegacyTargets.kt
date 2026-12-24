@@ -7,8 +7,7 @@ import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.renderpearl.backend.opengl.GlStateManager
 import org.lwjgl.opengl.GL30
 
-//? if =1.21.1
-//import net.minecraft.client.Minecraft
+import net.minecraft.client.Minecraft
 
 // scratch buffer the blur passes render into before the result is copied back over the main target
 object LegacyScratchTarget {
@@ -59,13 +58,7 @@ object LegacyBlit {
     }
 }
 
-//? if =1.21.1 {
-/*private fun newLegacyTarget(width: Int, height: Int): TextureTarget =
+private fun newLegacyTarget(width: Int, height: Int): TextureTarget =
     TextureTarget(width, height, false, Minecraft.ON_OSX)
-*///?}
 
-//? if =1.21.4 {
-/*private fun newLegacyTarget(width: Int, height: Int): TextureTarget =
-    TextureTarget(width, height, false)
-*///?}
 *///?}

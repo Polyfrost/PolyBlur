@@ -8,7 +8,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 plugins {
     id("dev.kikugie.loom-back-compat")
     id("org.jetbrains.kotlin.jvm") version "2.4.10"
-    id("net.fabricmc.fabric-loom-remap") version "1.17-SNAPSHOT" apply false
+    id("net.fabricmc.fabric-loom-remap") version "1.19-SNAPSHOT" apply false
     id("ploceus") version "1.17.4" apply false
     id("dev.deftu.gradle.bloom") version "0.2.0"
     id("me.modmuss50.mod-publish-plugin") version "2.2.0"
@@ -36,7 +36,7 @@ val modid: String = sc.properties["mod.id"]
 val modname: String = sc.properties["mod.name"]
 val modversion: String = sc.properties["mod.version"]
 val mcversion: String = sc.current.version
-val mcDependencyVersion: String = sc.properties.getOrNull<String>("deps.minecraft") ?: mcversion
+val mcDependencyVersion: String = sc.properties.getOrNull("deps.minecraft") ?: mcversion
 val versionrange: String = sc.properties["mod.mc_compat"]
 val loaderversion: String = sc.properties["deps.fabric_loader"]
 val oneconfigversion: String = sc.properties["deps.oneconfig"]
@@ -85,12 +85,7 @@ repositories {
 dependencies {
     minecraft("com.mojang:minecraft:$mcDependencyVersion")
     if (isOrnithe) {
-        mappings(ploceus!!.layeredMappings {
-            mappings("net.ornithemc:feather-gen2:$mcversion+build.${sc.properties["feather_build"] as String}:v2") {
-                containsUnpick()
-            }
-            mappings(rootProject.file("mappings/feather-overrides.tiny"))
-        })
+        mappings(ploceus!!.featherMappings(sc.properties["feather_build"]))
         testCompileOnly("net.ornithemc.osl-gen2:entrypoints:${sc.properties["deps.osl_entrypoints"] as String}")
     } else {
         loomx.applyMojangMappings()
@@ -102,14 +97,11 @@ dependencies {
         modImplementation("net.fabricmc.fabric-api:fabric-api:$fapiversion")
     }
     modImplementation("org.polyfrost.oneconfig:$mcversion-$loader:$oneconfigversion")
-    for (module in arrayOf("commands", "config", "config-impl", "events", "internal", "ui", "utils", "hud")) {
-        implementation("org.polyfrost.oneconfig:$module:$oneconfigversion")
-    }
 
-    testImplementation("org.junit.jupiter:junit-jupiter:${sc.properties.get<String>("deps.junit")}")
+    testImplementation("org.junit.jupiter:junit-jupiter:${sc.properties.get("deps.junit")}")
     testImplementation("net.fabricmc:fabric-loader-junit:$loaderversion")
 
-    errorprone("com.google.errorprone:error_prone_core:${sc.properties.get<String>("deps.errorprone")}")
+    errorprone("com.google.errorprone:error_prone_core:${sc.properties.get("deps.errorprone")}")
 }
 
 tasks.withType<JavaCompile>().configureEach {
@@ -184,156 +176,31 @@ tasks {
     }
 
     processResources {
-        val postEffectJson = when {
-            // On 1.21.4 a pass clears its output before sampling its inputs, so a pass can never
-            // read and write the same target - we ping-pong through an internal swap target instead
-            // Uniforms set dynamically via PostChain.setUniform must not be listed on the pass,
-            // or the static config values would override them every frame
-            mcversion == "1.21.4" -> """
-                {
-                    "targets": {
-                        "swap": {}
-                    },
-                    "passes": [
-                        {
-                            "program": "polyblur:post/phosphor_motion_blur_legacy",
-                            "inputs": [
-                                { "sampler_name": "Diffuse", "target": "minecraft:main" },
-                                { "sampler_name": "Prev", "target": "polyblur:previous" }
-                            ],
-                            "output": "swap"
+        val postEffectJson = """
+            {
+                "targets": {},
+                "passes": [
+                    {
+                        "vertex_shader": "minecraft:core/screenquad",
+                        "fragment_shader": "polyblur:post/phosphor_motion_blur",
+                        "inputs": [
+                            { "sampler_name": "Diffuse", "target": "minecraft:main" },
+                            { "sampler_name": "Prev", "target": "polyblur:previous" }
+                        ],
+                        "uniforms": {
+                            "BlurConfig": [
+                                {
+                                    "name": "Strength",
+                                    "type": "float",
+                                    "value": 0.4
+                                }
+                            ]
                         },
-                        {
-                            "program": "minecraft:post/blit",
-                            "inputs": [
-                                { "sampler_name": "In", "target": "swap" }
-                            ],
-                            "output": "minecraft:main"
-                        }
-                    ]
-                }
-            """.trimIndent()
-            // On 1.21.5 pass uniforms declare the pipeline uniforms, so they must be listed, but
-            // omitting "values" keeps them dynamic (set from code) instead of pinned to defaults
-            mcversion == "1.21.5" -> """
-                {
-                    "targets": {},
-                    "passes": [
-                        {
-                            "vertex_shader": "minecraft:post/blit",
-                            "fragment_shader": "polyblur:post/phosphor_motion_blur_legacy",
-                            "inputs": [
-                                { "sampler_name": "Diffuse", "target": "minecraft:main" },
-                                { "sampler_name": "Prev", "target": "polyblur:previous" }
-                            ],
-                            "uniforms": [
-                                { "name": "Strength", "type": "float" },
-                                { "name": "Mode", "type": "float" }
-                            ],
-                            "output": "minecraft:main"
-                        }
-                    ]
-                }
-            """.trimIndent()
-            mcversion == "1.21.8" -> """
-                {
-                    "targets": {},
-                    "passes": [
-                        {
-                            "vertex_shader": "minecraft:post/blit",
-                            "fragment_shader": "polyblur:post/phosphor_motion_blur",
-                            "inputs": [
-                                { "sampler_name": "Diffuse", "target": "minecraft:main" },
-                                { "sampler_name": "Prev", "target": "polyblur:previous" }
-                            ],
-                            "uniforms": {
-                                "BlurConfig": [
-                                    {
-                                        "name": "Strength",
-                                        "type": "float",
-                                        "value": 0.4
-                                    }
-                                ]
-                            },
-                            "output": "minecraft:main"
-                        }
-                    ]
-                }
-            """.trimIndent()
-            else -> """
-                {
-                    "targets": {},
-                    "passes": [
-                        {
-                            "vertex_shader": "minecraft:core/screenquad",
-                            "fragment_shader": "polyblur:post/phosphor_motion_blur",
-                            "inputs": [
-                                { "sampler_name": "Diffuse", "target": "minecraft:main" },
-                                { "sampler_name": "Prev", "target": "polyblur:previous" }
-                            ],
-                            "uniforms": {
-                                "BlurConfig": [
-                                    {
-                                        "name": "Strength",
-                                        "type": "float",
-                                        "value": 0.4
-                                    }
-                                ]
-                            },
-                            "output": "minecraft:main"
-                        }
-                    ]
-                }
-            """.trimIndent()
-        }
-
-        val motionEffectJson = when {
-            mcversion == "1.21.4" -> """
-                {
-                    "targets": {
-                        "swap": {}
-                    },
-                    "passes": [
-                        {
-                            "program": "polyblur:post/unity_motion_blur_legacy",
-                            "inputs": [
-                                { "sampler_name": "Diffuse", "target": "minecraft:main" }
-                            ],
-                            "output": "swap"
-                        },
-                        {
-                            "program": "minecraft:post/blit",
-                            "inputs": [
-                                { "sampler_name": "In", "target": "swap" }
-                            ],
-                            "output": "minecraft:main"
-                        }
-                    ]
-                }
-            """.trimIndent()
-            mcversion == "1.21.5" -> """
-                {
-                    "targets": {},
-                    "passes": [
-                        {
-                            "vertex_shader": "minecraft:post/blit",
-                            "fragment_shader": "polyblur:post/unity_motion_blur_legacy",
-                            "inputs": [
-                                { "sampler_name": "Diffuse", "target": "minecraft:main" }
-                            ],
-                            "uniforms": [
-                                { "name": "VelocityX", "type": "float" },
-                                { "name": "VelocityY", "type": "float" },
-                                { "name": "Samples", "type": "float" },
-                                { "name": "Jitter", "type": "float" }
-                            ],
-                            "output": "minecraft:main"
-                        }
-                    ]
-                }
-            """.trimIndent()
-            else -> ""
-        }
+                        "output": "minecraft:main"
+                    }
+                ]
+            }
+        """.trimIndent()
 
         val props = mapOf(
             "mod_id" to modid,
@@ -347,7 +214,6 @@ tasks {
 
         inputs.properties(props)
         inputs.property("postEffectJson", postEffectJson)
-        inputs.property("motionEffectJson", motionEffectJson)
 
         filesMatching(listOf("fabric.mod.json", "mixins.$modid.json")) {
             expand(props)
@@ -373,27 +239,12 @@ tasks {
             }
         }
 
-        if (mcversion != "1.21.4") {
-            exclude(
-                "assets/polyblur/shaders/post/phosphor_motion_blur_legacy.json",
-                "assets/polyblur/shaders/post/unity_motion_blur_legacy.json",
-                "assets/polyblur/shaders/post/motion_velocity_legacy.json",
-                "assets/polyblur/shaders/post/motion_reproject_legacy.json"
-            )
-        }
-
         doLast {
             if (isOrnithe) return@doLast
 
             val output = destinationDir.resolve("assets/polyblur/post_effect/phosphor_motion_blur.json")
             output.parentFile.mkdirs()
             output.writeText("$postEffectJson\n")
-
-            if (motionEffectJson.isNotEmpty()) {
-                val motionOutput = destinationDir.resolve("assets/polyblur/post_effect/unity_motion_blur.json")
-                motionOutput.parentFile.mkdirs()
-                motionOutput.writeText("$motionEffectJson\n")
-            }
         }
     }
 

@@ -6,7 +6,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder
 import com.mojang.blaze3d.vertex.ByteBufferBuilder
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.renderpearl.api.buffers.GpuBuffer
-import com.mojang.renderpearl.api.vertex.VertexFormat
+import com.mojang.blaze3d.vertex.VertexFormat
 
 //? if >=26.2
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
@@ -30,11 +30,7 @@ object FullscreenQuad {
         builder.addVertex(-1f, 1f, 0f)
 
         builder.buildOrThrow().use { mesh ->
-            //? if =1.21.5 {
-            /*DefaultVertexFormat.POSITION.uploadImmediateVertexBuffer(mesh.vertexBuffer())
-            *///?} else {
             RenderSystem.getDevice().createBuffer({ "PolyBlur fullscreen quad" }, GpuBuffer.USAGE_VERTEX, mesh.vertexBuffer())
-            //?}
         }
     }
 }
