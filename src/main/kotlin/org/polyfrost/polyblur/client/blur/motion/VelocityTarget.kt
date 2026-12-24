@@ -37,7 +37,7 @@ object VelocityTarget {
         //? if <1.21.5 {
         /*target.setFilterMode(GL11.GL_LINEAR)
         // zero velocity encodes to the middle of the range, so the history buffer must not start black
-        target.setClearColor(0.5f, 0.5f, 0f, 1f)
+        target.setClearColor(128f / 255f, 128f / 255f, 0f, 0f)
         *///?}
         //? if =1.21.1
         //target.clear(Minecraft.ON_OSX)
