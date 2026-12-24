@@ -2,6 +2,7 @@ package org.polyfrost.polyblur.client.blur.motion
 
 //? if >1.8.9 && <1.21.5 {
 /*import com.mojang.blaze3d.pipeline.RenderTarget
+import net.minecraft.client.Minecraft
 import org.joml.Matrix4f
 import org.joml.Vector4f
 import org.polyfrost.polyblur.client.PolyBlurConfig
@@ -27,6 +28,7 @@ object MotionVelocityPass {
 
         val velTarget = VelocityTarget.beginFrame(mainTarget.width, mainTarget.height)
         val histTarget = VelocityTarget.history ?: return
+        if (WorldCamera.firstPair) histTarget.clear(Minecraft.ON_OSX)
 
         WorldCamera.invCurVP(invCurVP)
         WorldCamera.prevVP(prevVP)

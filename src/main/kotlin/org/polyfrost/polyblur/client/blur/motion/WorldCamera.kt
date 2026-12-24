@@ -38,12 +38,16 @@ object WorldCamera {
         val perspective = Minecraft.getInstance().options.cameraType
         if (perspective != prevPerspective) captures = 0
         prevPerspective = perspective
+        firstPair = captures == 1
         if (captures < 2) captures++
 
         updateVelocityBound()
     }
 
     val hasPrev: Boolean get() = captures >= 2
+
+    var firstPair = false
+        private set
 
     val velocitySettled: Boolean
         get() = hasPrev && velocityBound < SETTLED_EPSILON
@@ -58,7 +62,7 @@ object WorldCamera {
     }
 
     private fun isStatic(): Boolean {
-        if (!hasPrev) return false
+        if (!hasPrev || firstPair) return false
         if (!curVPm.equals(prevVPm, ROTATION_EPSILON)) return false
         if (!PolyBlurConfig.translationParallax) return true
         return abs(deltaX) < POSITION_EPSILON &&
