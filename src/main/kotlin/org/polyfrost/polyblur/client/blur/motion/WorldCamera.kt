@@ -11,7 +11,7 @@ import kotlin.math.pow
 object WorldCamera {
     private const val VELOCITY_SMOOTHING = 0.35f
 
-    private const val SETTLED_EPSILON = 1f / 255f
+    private const val SETTLED_EPSILON = 2f / 255f
 
     private const val MAX_ENCODED_OFFSET = 0.5f
 
@@ -24,7 +24,6 @@ object WorldCamera {
     private var prevX = 0.0; private var prevY = 0.0; private var prevZ = 0.0
     private var captures = 0
     private var velocityBound = MAX_ENCODED_OFFSET
-    private var settled = false
 
     fun capture(view: Matrix4f, proj: Matrix4f, pos: Vec3) {
         prevVPm.set(curVPm)
@@ -41,16 +40,14 @@ object WorldCamera {
     val hasPrev: Boolean get() = captures >= 2
 
     val velocitySettled: Boolean
-        get() = hasPrev && settled
+        get() = hasPrev && velocityBound < SETTLED_EPSILON
 
     private fun updateVelocityBound() {
         if (!isStatic()) {
             velocityBound = MAX_ENCODED_OFFSET
-            settled = false
             return
         }
-        settled = velocityBound < SETTLED_EPSILON
-        if (settled) return
+        if (velocityBound < SETTLED_EPSILON) return
         velocityBound *= (1f - VELOCITY_SMOOTHING).pow(FrameClock.decayExponent)
     }
 
