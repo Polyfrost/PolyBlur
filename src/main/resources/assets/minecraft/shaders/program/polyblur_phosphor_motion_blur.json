@@ -1,0 +1,38 @@
+{
+    "blend": {
+        "func": "add",
+        "srcrgb": "one",
+        "dstrgb": "zero"
+    },
+    "vertex": "polyblur_fullscreen_quad",
+    "fragment": "phosphor_motion_blur",
+    "attributes": [
+        "Position"
+    ],
+    "samplers": [
+        {
+            "name": "DiffuseSampler"
+        },
+        {
+            "name": "PrevSampler"
+        }
+    ],
+    "uniforms": [
+        {
+            "name": "BlendFactor",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.3
+            ]
+        },
+        {
+            "name": "Mode",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1.0
+            ]
+        }
+    ]
+}
