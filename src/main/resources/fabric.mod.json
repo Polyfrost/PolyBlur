@@ -30,5 +30,12 @@
         "fabricloader": ">=${loader_version}",
         "fabric-language-kotlin": "*",
         "oneconfigv1": ">=${oneconfig_version}"
+    },
+    "custom": {
+        "modmenu": {
+            "links": {
+                "modmenu.discord": "https://discord.gg/polyfrost"
+            }
+        }
     }
 }
