@@ -11,16 +11,16 @@ object PolyBlurConfig : KtConfig(
 ) {
     var isEnabled by switch(def = true, name = "Enabled", description = "Turns PolyBlur on or off.")
     var blurType by dropdown(
-        options = arrayOf("Phosphor", "Unity", "Hybrid"),
+        options = arrayOf("Trail", "Motion", "Mixed"),
         def = 2,
-        name = "Blur Type",
-        description = "Phosphor smears old frames together. Unity blurs along camera movement. Hybrid uses Unity for the world and Phosphor for your hand."
+        name = "Blur Style",
+        description = "Trail leaves a fading trail behind moving things. Motion blurs when the camera moves. Mixed uses Motion for the world and Trail for your hand."
     )
     var phosphorMode by dropdown(
-        options = arrayOf("Weighted Max", "Linear Mix", "Alpha Decay"),
+        options = arrayOf("Bright", "Even", "Fading"),
         def = 2,
-        name = "Phosphor Mode",
-        description = "How each frame blends with the last one. Changes how the trail looks and how long it sticks around."
+        name = "Trail Style",
+        description = "How the trail looks and how long it stays."
     )
     var strength by slider(
         min = 1f,
@@ -34,24 +34,24 @@ object PolyBlurConfig : KtConfig(
         max = 10f,
         def = 5f,
         name = "Hand Blur Strength",
-        description = "How strong the blur is on your held item in Hybrid mode."
+        description = "How strong the blur is on your held item in Mixed style."
     )
     var motionBlurSamples by slider(
         min = 4f,
         max = 32f,
         def = 16f,
-        name = "Motion Blur Samples",
-        description = "How many samples the blur is built from. Higher is smoother but costs more FPS."
+        name = "Blur Quality",
+        description = "Higher is smoother but lowers FPS."
     )
 
     var velocityBuffer by switch(
         def = true,
-        name = "Velocity Buffer",
-        description = "Tracks per pixel movement for a more accurate blur. Ignored while Iris shaders are on."
+        name = "Accurate Blur",
+        description = "More accurate blur, but a bit slower. Ignored while Iris shaders are on."
     )
     var translationParallax by switch(
         def = true,
-        name = "Translation Parallax",
+        name = "Blur When Walking",
         description = "Also blurs when you walk around, not only when you turn the camera."
     )
     var blurHand by switch(
