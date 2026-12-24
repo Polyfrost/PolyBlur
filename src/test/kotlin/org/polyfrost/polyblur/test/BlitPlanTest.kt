@@ -19,6 +19,18 @@ class BlitPlanTest {
     }
 
     @Test
+    fun `matching attachments draw when copying is not allowed`() {
+        assertEquals(
+            BlitPlan.DRAW,
+            planBlit(
+                srcWidth = 1920, srcHeight = 1080, srcTextureWidth = 1920, srcTextureHeight = 1080,
+                dstWidth = 1920, dstHeight = 1080, dstTextureWidth = 1920, dstTextureHeight = 1080,
+                allowCopy = false,
+            )
+        )
+    }
+
+    @Test
     fun `differently sized but consistent attachments draw`() {
         assertEquals(
             BlitPlan.DRAW,

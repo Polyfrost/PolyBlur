@@ -15,6 +15,7 @@ fun planBlit(
     dstHeight: Int,
     dstTextureWidth: Int,
     dstTextureHeight: Int,
+    allowCopy: Boolean = true,
 ): BlitPlan {
     if (srcTextureWidth <= 0 || srcTextureHeight <= 0 || dstTextureWidth <= 0 || dstTextureHeight <= 0) {
         return BlitPlan.SKIP
@@ -28,7 +29,7 @@ fun planBlit(
         return BlitPlan.SKIP
     }
 
-    return if (srcTextureWidth == dstTextureWidth && srcTextureHeight == dstTextureHeight) {
+    return if (allowCopy && srcTextureWidth == dstTextureWidth && srcTextureHeight == dstTextureHeight) {
         BlitPlan.COPY
     } else {
         BlitPlan.DRAW
