@@ -18,6 +18,7 @@ object MotionVelocity {
     val strengthGain: Float
         get() = 1f + (PolyBlurConfig.strength - DEFAULT_STRENGTH).coerceAtLeast(0f) / (MAX_STRENGTH - DEFAULT_STRENGTH) * (MAX_STRENGTH_GAIN - 1f)
 
+    private var prevPerspective: Any? = null
     private var prevYaw = Float.NaN
     private var prevPitch = Float.NaN
 
@@ -56,7 +57,14 @@ object MotionVelocity {
         val pitch = camera.cameraPitch
         *///?}
 
-        if (prevYaw.isNaN()) {
+        //? if >1.8.9 {
+        val perspective = mc.options.cameraType
+        //?} else
+        //val perspective = mc.options.perspective
+        val perspectiveChanged = perspective != prevPerspective
+        prevPerspective = perspective
+
+        if (prevYaw.isNaN() || perspectiveChanged) {
             prevYaw = yaw
             prevPitch = pitch
             velX = 0f
