@@ -4,17 +4,16 @@ package org.polyfrost.polyblur.client.blur
 import org.apache.logging.log4j.LogManager
 //? if <26.2
 //import org.lwjgl.opengl.GL11C
+import java.util.Locale
 
 object BlurProfiler {
     private val logger = LogManager.getLogger("PolyBlur/Profiler")
 
     @JvmStatic
-    val enabled: Boolean = flag("polyblur.profile", "POLYBLUR_PROFILE")
+    val enabled: Boolean = System.getProperty("polyblur.profile").toBoolean() || System.getenv("POLYBLUR_PROFILE") == "1"
 
-    private val syncMode: Boolean = flag("polyblur.profile.sync", "POLYBLUR_PROFILE_SYNC")
-
-    private fun flag(property: String, env: String): Boolean =
-        java.lang.Boolean.getBoolean(property) || System.getenv(env) == "1"
+    //? if <26.2
+    //private val syncMode: Boolean = System.getProperty("polyblur.profile.sync").toBoolean() || System.getenv("POLYBLUR_PROFILE_SYNC") == "1"
 
     private const val REPORT_INTERVAL_FRAMES = 240
 
@@ -95,16 +94,24 @@ object BlurProfiler {
         val sb = StringBuilder()
         sb.append(
             String.format(
+                Locale.ROOT,
                 "%.0f fps | frame %.2fms avg / %.2fms max | blur blits %.1f/frame",
-                1000.0 / avgFrameMs, avgFrameMs, frameMaxNs / 1e6, blitAccum / frames.toDouble()
+                1000.0 / avgFrameMs,
+                avgFrameMs,
+                frameMaxNs / 1e6,
+                blitAccum / frames.toDouble()
             )
         )
         for ((name, s) in sections) {
             if (s.calls == 0) continue
             sb.append(
                 String.format(
+                    Locale.ROOT,
                     " || %s x%d cpu %.3f/%.3fms",
-                    name, s.calls, s.cpuNs / s.calls.toDouble() / 1e6, s.cpuMaxNs / 1e6
+                    name,
+                    s.calls,
+                    s.cpuNs / s.calls.toDouble() / 1e6,
+                    s.cpuMaxNs / 1e6
                 )
             )
             s.cpuNs = 0

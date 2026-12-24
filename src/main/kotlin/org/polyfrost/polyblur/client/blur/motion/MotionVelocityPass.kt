@@ -124,7 +124,7 @@ object MotionVelocityPass {
             { "PolyBlur/MotionVelocity" },
             //? if >=26.4
             RenderPassLayouts.COLOR_ONLY,
-            velTarget.getColorTextureView()!!,
+            checkNotNull(velTarget.getColorTextureView()),
             //? if >=26.2 {
             Optional.empty()
             //?}
@@ -139,11 +139,11 @@ object MotionVelocityPass {
             /*renderPass.setPipeline(pipeline)
             *///?}
             //? if >=26.3 {
-            renderPass.setUniform("DepthSampler", mainTarget.getDepthTextureView()!!, BlurSampler.linearClamp)
-            renderPass.setUniform("HistorySampler", histTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            renderPass.setUniform("DepthSampler", checkNotNull(mainTarget.getDepthTextureView()), BlurSampler.linearClamp)
+            renderPass.setUniform("HistorySampler", checkNotNull(histTarget.getColorTextureView()), BlurSampler.linearClamp)
             //?} else {
-            /*renderPass.bindTexture("DepthSampler", mainTarget.getDepthTextureView()!!, BlurSampler.linearClamp)
-            renderPass.bindTexture("HistorySampler", histTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            /*renderPass.bindTexture("DepthSampler", checkNotNull(mainTarget.getDepthTextureView()), BlurSampler.linearClamp)
+            renderPass.bindTexture("HistorySampler", checkNotNull(histTarget.getColorTextureView()), BlurSampler.linearClamp)
             *///?}
             renderPass.setUniform("VelocityConfig", MotionVelocityUniforms.buffer)
             FullscreenPass.draw(renderPass)
