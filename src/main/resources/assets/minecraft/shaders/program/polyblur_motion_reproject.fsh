@@ -21,7 +21,8 @@ float gnoise(vec2 p) {
 }
 
 void main() {
-    vec2 vel = (textureLod(VelocitySampler, texCoord, 0.0).rg * 2.0 - 1.0) * MaxVel;
+    vec4 s = textureLod(VelocitySampler, texCoord, 0.0);
+    vec2 vel = ((s.rg + (s.ba - 0.5) / 255.0) * 2.0 - 1.0) * MaxVel;
 
     float len = length(vel);
     if (len < MinLen) {
