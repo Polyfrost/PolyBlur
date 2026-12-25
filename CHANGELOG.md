@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed the blur being invisible on Intel GPUs that skip texture copies
+- Fixed Unity and Hybrid blur turning off Argentum's Direct Rendering on 1.8.9
 
 ## [2.2.12] - 2026-12-09
 

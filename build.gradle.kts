@@ -23,6 +23,7 @@ tasks.processResources {
     } else {
         exclude("assets/minecraft/shaders/program/*_glsl120.fsh")
         exclude("assets/minecraft/shaders/**/phosphor_hand.json")
+        exclude("assets/minecraft/shaders/post/unity_motion_blur_screen.json")
         if (sc.current.version != "1.21.1") {
             exclude("assets/minecraft/shaders/**")
         }

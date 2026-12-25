@@ -1,0 +1,10 @@
+{
+    "targets": [],
+    "passes": [
+        {
+            "name": "unity_motion_blur",
+            "intarget": "minecraft:main",
+            "outtarget": "minecraft:main"
+        }
+    ]
+}

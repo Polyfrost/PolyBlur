@@ -1,19 +1,13 @@
 {
     "targets": [
-        "swap",
         "previous",
         "world"
     ],
     "passes": [
         {
-            "name": "blit",
-            "intarget": "minecraft:main",
-            "outtarget": "world"
-        },
-        {
             "name": "phosphor_hand",
             "intarget": "minecraft:main",
-            "outtarget": "swap",
+            "outtarget": "minecraft:main",
             "auxtargets": [
                 {
                     "name": "PrevSampler",
@@ -24,16 +18,6 @@
                     "id": "world"
                 }
             ]
-        },
-        {
-            "name": "blit",
-            "intarget": "swap",
-            "outtarget": "previous"
-        },
-        {
-            "name": "blit",
-            "intarget": "swap",
-            "outtarget": "minecraft:main"
         }
     ]
 }

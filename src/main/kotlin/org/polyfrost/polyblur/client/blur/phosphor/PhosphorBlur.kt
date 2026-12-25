@@ -178,11 +178,13 @@ object PhosphorBlur {
 
 private const val MAX_SAMPLER_UNIT = 2
 
-fun PostChain.processLegacy(passes: IntRange? = null) {
+fun PostChain.processLegacy() {
+    GlStateManager.activeTexture(GLX.GL_TEXTURE0)
     GlStateManager.matrixMode(GL11.GL_TEXTURE)
     GlStateManager.pushMatrix()
     GlStateManager.loadIdentity()
-    if (passes == null) process(0f) else this.passes.slice(passes).forEach { it.process(0f) }
+    process(0f)
+    GlStateManager.activeTexture(GLX.GL_TEXTURE0)
     GlStateManager.popMatrix()
     GlStateManager.matrixMode(GL11.GL_MODELVIEW)
     for (unit in MAX_SAMPLER_UNIT downTo 1) {

@@ -179,7 +179,7 @@ object HybridHandPhosphor {
 
     @JvmStatic
     fun snapshotWorld(renderTarget: RenderTarget) {
-        getPostChain(renderTarget)?.processLegacy(0..0)
+        getPostChain(renderTarget)?.getTempTarget("world")?.copyFromScreen()
     }
 
     @JvmStatic
@@ -190,7 +190,9 @@ object HybridHandPhosphor {
         lastFrame = FrameClock.frame
         shader.setUniform("BlendFactor", if (bootstrap) 0f else handStrength)
         shader.setUniform("Mode", PhosphorBlur.phosphorMode.toFloat())
-        shader.processLegacy(1..3)
+        ScreenTarget.ofSize(prevWidth, prevHeight).copyFromScreen()
+        shader.processLegacy()
+        shader.getTempTarget("previous").copyFromScreen()
     }
 
     private fun getPostChain(renderTarget: RenderTarget): PostChain? {
@@ -203,7 +205,8 @@ object HybridHandPhosphor {
 
         return try {
             val minecraft = Minecraft.getInstance()
-            PostChain(minecraft.textureManager, minecraft.resourceManager, renderTarget, shaderLocation).also {
+            val screen = ScreenTarget.ofSize(renderTarget.viewWidth, renderTarget.viewHeight)
+            PostChain(minecraft.textureManager, minecraft.resourceManager, screen, shaderLocation).also {
                 it.resize(renderTarget.viewWidth, renderTarget.viewHeight)
                 postChain = it
                 lastFrame = -1L

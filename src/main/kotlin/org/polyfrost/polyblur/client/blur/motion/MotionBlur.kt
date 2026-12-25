@@ -9,12 +9,15 @@ import org.apache.logging.log4j.LogManager
 import org.polyfrost.polyblur.client.blur.phosphor.location
 import java.io.IOException
 //? if =1.8.9 {
-/*import org.polyfrost.polyblur.client.blur.phosphor.processLegacy
+/*import org.polyfrost.polyblur.client.blur.phosphor.ScreenTarget
+import org.polyfrost.polyblur.client.blur.phosphor.copyFromScreen
+import org.polyfrost.polyblur.client.blur.phosphor.processLegacy
 import org.polyfrost.polyblur.client.blur.phosphor.setUniform
 *///?}
 
 object MotionBlur {
     private val logger = LogManager.getLogger(MotionBlur::class.java)
+    //~ if =1.8.9 'unity_motion_blur.json' -> 'unity_motion_blur_screen.json'
     private val shaderLocation = location("minecraft", "shaders/post/unity_motion_blur.json")
 
     private var postChain: PostChain? = null
@@ -29,6 +32,8 @@ object MotionBlur {
         shader.setUniform("VelocityY", MotionVelocity.velY)
         shader.setUniform("Samples", MotionVelocity.samples)
         shader.setUniform("Jitter", MotionVelocity.JITTER)
+        //? if =1.8.9
+        //ScreenTarget.ofSize(prevWidth, prevHeight).copyFromScreen()
         //~ if =1.8.9 'process(0f)' -> 'processLegacy()'
         shader.process(0f)
     }
@@ -43,7 +48,11 @@ object MotionBlur {
 
         return try {
             val minecraft = Minecraft.getInstance()
-            PostChain(minecraft.textureManager, minecraft.resourceManager, renderTarget, shaderLocation).also {
+            //? if =1.8.9 {
+            /*val screen = ScreenTarget.ofSize(renderTarget.viewWidth, renderTarget.viewHeight)
+            *///?} else
+            val screen = renderTarget
+            PostChain(minecraft.textureManager, minecraft.resourceManager, screen, shaderLocation).also {
                 it.resize(renderTarget.viewWidth, renderTarget.viewHeight)
                 postChain = it
                 prevWidth = renderTarget.viewWidth
