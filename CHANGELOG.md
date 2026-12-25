@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed the blur being invisible on Intel GPUs that skip texture copies
+- Fixed resource packs that change the blur shaders not applying until the window was resized or the game restarted on 1.8.9 and 1.21.1
 
 ## [2.2.12] - 2026-12-09
 

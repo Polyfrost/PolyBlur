@@ -193,6 +193,12 @@ object HybridHandPhosphor {
         shader.processLegacy(1..3)
     }
 
+    @JvmStatic
+    fun free() {
+        postChain?.close()
+        postChain = null
+    }
+
     private fun getPostChain(renderTarget: RenderTarget): PostChain? {
         if (postChain != null && renderTarget.viewWidth == prevWidth && renderTarget.viewHeight == prevHeight) {
             return postChain

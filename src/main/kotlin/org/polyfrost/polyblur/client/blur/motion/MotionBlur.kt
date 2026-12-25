@@ -33,6 +33,12 @@ object MotionBlur {
         shader.process(0f)
     }
 
+    @JvmStatic
+    fun free() {
+        postChain?.close()
+        postChain = null
+    }
+
     private fun getPostChain(renderTarget: RenderTarget): PostChain? {
         if (postChain != null && renderTarget.viewWidth == prevWidth && renderTarget.viewHeight == prevHeight) {
             return postChain
