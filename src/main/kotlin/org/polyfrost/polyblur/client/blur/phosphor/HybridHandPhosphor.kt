@@ -170,6 +170,7 @@ object HybridHandPhosphor {
     private val shaderLocation = location("minecraft", "shaders/post/phosphor_hand.json")
 
     private var postChain: PostChain? = null
+    private var loadFailed = false
     private var prevWidth = -1
     private var prevHeight = -1
     private var lastFrame = -1L
@@ -197,9 +198,11 @@ object HybridHandPhosphor {
     fun free() {
         postChain?.close()
         postChain = null
+        loadFailed = false
     }
 
     private fun getPostChain(renderTarget: RenderTarget): PostChain? {
+        if (loadFailed) return null
         if (postChain != null && renderTarget.viewWidth == prevWidth && renderTarget.viewHeight == prevHeight) {
             return postChain
         }
@@ -218,9 +221,11 @@ object HybridHandPhosphor {
             }
         } catch (e: IOException) {
             logger.error("Could not load hybrid hand blur", e)
+            loadFailed = true
             null
         } catch (e: JsonSyntaxException) {
             logger.error("Could not parse hybrid hand blur", e)
+            loadFailed = true
             null
         }
     }

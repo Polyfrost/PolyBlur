@@ -123,6 +123,7 @@ object PhosphorBlur {
     private val shaderLocation = location("minecraft", "shaders/post/phosphor_motion_blur.json")
 
     private var postChain: PostChain? = null
+    private var loadFailed = false
     private var prevWidth = -1
     private var prevHeight = -1
 
@@ -146,9 +147,11 @@ object PhosphorBlur {
     fun free() {
         postChain?.close()
         postChain = null
+        loadFailed = false
     }
 
     private fun getPostChain(renderTarget: RenderTarget): PostChain? {
+        if (loadFailed) return null
         if (postChain != null && renderTarget.viewWidth == prevWidth && renderTarget.viewHeight == prevHeight) {
             return postChain
         }
@@ -166,9 +169,11 @@ object PhosphorBlur {
             }
         } catch (e: IOException) {
             logger.error("Could not load motion blur", e)
+            loadFailed = true
             null
         } catch (e: JsonSyntaxException) {
             logger.error("Could not parse motion blur", e)
+            loadFailed = true
             null
         }
     }
