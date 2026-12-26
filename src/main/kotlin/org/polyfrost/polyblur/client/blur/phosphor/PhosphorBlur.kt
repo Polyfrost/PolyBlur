@@ -16,7 +16,6 @@ import net.minecraft.client.render.platform.GLX
 import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL14
 import org.lwjgl.opengl.GL20
-import org.polyfrost.polyblur.mixin.client.PostChainAccessor
 *///?}
 
 //? if =1.8.9 {
