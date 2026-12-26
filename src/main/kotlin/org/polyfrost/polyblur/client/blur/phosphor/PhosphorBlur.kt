@@ -1,5 +1,4 @@
 package org.polyfrost.polyblur.client.blur.phosphor
-
 //? if =1.21.1 || =1.8.9 {
 /*import com.google.gson.JsonSyntaxException
 import com.mojang.blaze3d.pipeline.RenderTarget
@@ -16,10 +15,13 @@ import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL13
 import org.lwjgl.opengl.GL14
 import org.polyfrost.polyblur.client.blur.FrameClock
+import org.polyfrost.polyblur.mixin.client.PostChainAccessor
+import org.polyfrost.polyblur.client.blur.phosphor.FPSdependentRatioCalculator
 *///?}
 
 //? if =1.8.9 {
 /*object PhosphorBlur {
+    private val ratioCalculator = FPSdependentRatioCalculator(PolyBlurConfig.calibrationFPS)
     private var previous: RenderTarget? = null
     private var lastFrame = -1L
 
@@ -30,7 +32,6 @@ import org.polyfrost.polyblur.client.blur.FrameClock
     @JvmStatic
     val currentStrength: Float
         get() = PhosphorFeedback.of(phosphorMode, PolyBlurConfig.strength)
-
     @JvmStatic
     fun render(renderTarget: RenderTarget) {
         val width = renderTarget.viewWidth
@@ -40,12 +41,21 @@ import org.polyfrost.polyblur.client.blur.FrameClock
             previous?.destroyBuffers()
             previous = RenderTarget(width, height, false)
         }
-        val prev = checkNotNull(previous)
+        val prev = previous!!
         val continuous = !resized && FrameClock.frame - lastFrame in 0..1
         lastFrame = FrameClock.frame
 
         renderTarget.bindWrite(true)
-        blendPrevious(prev, if (continuous) currentStrength.coerceIn(0f, 0.99f) else 0f)
+        val feedback = if (continuous) {
+            if (PolyBlurConfig.phosphorMode == 3) {
+                ratioCalculator.calculateFromConfig().toFloat().coerceIn(0f, 0.99f)
+            } else {
+                currentStrength.coerceIn(0f, 0.99f)
+            }
+        } else {
+            0f
+        }
+        blendPrevious(prev, feedback)
         GlStateManager.bindTexture(prev.colorTextureId)
         GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, width, height)
     }
@@ -171,7 +181,7 @@ object PhosphorBlur {
 
 //? if =1.8.9 {
 /*fun PostChain.setUniform(name: String, value: Float) {
-    for (pass in passes) {
+    for (pass in (this as PostChainAccessor).passes) {
         pass.effect.getUniform(name)?.set(value)
     }
 }
@@ -182,7 +192,7 @@ fun PostChain.processLegacy(passes: IntRange? = null) {
     GlStateManager.matrixMode(GL11.GL_TEXTURE)
     GlStateManager.pushMatrix()
     GlStateManager.loadIdentity()
-    if (passes == null) process(0f) else this.passes.slice(passes).forEach { it.process(0f) }
+    if (passes == null) process(0f) else (this as PostChainAccessor).passes.slice(passes).forEach { it.process(0f) }
     GlStateManager.popMatrix()
     GlStateManager.matrixMode(GL11.GL_MODELVIEW)
     for (unit in MAX_SAMPLER_UNIT downTo 1) {
@@ -195,13 +205,14 @@ fun PostChain.processLegacy(passes: IntRange? = null) {
     GlStateManager.disableBlend()
     GlStateManager.enableDepthTest()
     GlStateManager.enableAlphaTest()
-    Minecraft.getInstance().mainRenderTarget.bindWrite(true)
+    Minecraft.getInstance().renderTarget.bindWrite(true)
 }
 *///?}
 *///?}
 
 //? if >1.21.5 {
 import com.mojang.blaze3d.pipeline.RenderTarget
+import com.mojang.blaze3d.resource.CrossFrameResourcePool
 import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.renderpearl.api.pipeline.UniformType
@@ -282,7 +293,9 @@ object PhosphorBlur {
     internal fun prewarm() = BlurPrewarm.compile(pipeline)
 
     @JvmStatic
-    fun render(renderTarget: RenderTarget) =
+    // the pool is only used by the 1.21.4/1.21.5 variants, kept so the mixin call sites stay shared
+    @Suppress("UNUSED_PARAMETER")
+    fun render(renderTarget: RenderTarget, resourcePool: CrossFrameResourcePool) =
         // BlurProfiler.section("phosphor") { renderInner(renderTarget) }
         renderInner(renderTarget)
 
@@ -310,7 +323,7 @@ object PhosphorBlur {
             { "PolyBlur/Phosphor" },
             //? if >=26.4
             RenderPassLayouts.COLOR_ONLY,
-            checkNotNull(tempTarget.getColorTextureView()),
+            tempTarget.getColorTextureView()!!,
             //? if >=26.2 {
             Optional.empty()
             //?}
@@ -326,14 +339,14 @@ object PhosphorBlur {
             *///?}
 
             //? if >=26.3 {
-            renderPass.setUniform("DiffuseSampler", checkNotNull(renderTarget.getColorTextureView()), BlurSampler.linearClamp)
+            renderPass.setUniform("DiffuseSampler", renderTarget.getColorTextureView()!!, BlurSampler.linearClamp)
             //?} else {
-            /*renderPass.bindTexture("DiffuseSampler", checkNotNull(renderTarget.getColorTextureView()), BlurSampler.linearClamp)
+            /*renderPass.bindTexture("DiffuseSampler", renderTarget.getColorTextureView()!!, BlurSampler.linearClamp)
             *///?}
             //? if >=26.3 {
-            renderPass.setUniform("PrevSampler", checkNotNull(prevTarget.getColorTextureView()), BlurSampler.linearClamp)
+            renderPass.setUniform("PrevSampler", prevTarget.getColorTextureView()!!, BlurSampler.linearClamp)
             //?} else {
-            /*renderPass.bindTexture("PrevSampler", checkNotNull(prevTarget.getColorTextureView()), BlurSampler.linearClamp)
+            /*renderPass.bindTexture("PrevSampler", prevTarget.getColorTextureView()!!, BlurSampler.linearClamp)
             *///?}
 
             renderPass.setUniform("BlurConfig", PhosphorBlurUniforms.buffer)
