@@ -3,6 +3,8 @@ package org.polyfrost.polyblur.client.blur.motion
 //? if =1.21.1 || =1.8.9 {
 /*import com.google.gson.JsonSyntaxException
 import com.mojang.blaze3d.pipeline.RenderTarget
+//~ if =1.8.9 'com.mojang.blaze3d.shaders' -> 'net.minecraft.client.render.shaders'
+import com.mojang.blaze3d.shaders.Program
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.PostChain
 import org.apache.logging.log4j.LogManager
@@ -50,6 +52,8 @@ object MotionBlur {
         postChain?.close()
         postChain = null
 
+        // vanilla keeps the shader cached when a chain fails to load, even after a reload
+        Program.Type.FRAGMENT.programs.remove("unity_motion_blur")
         return try {
             val minecraft = Minecraft.getInstance()
             PostChain(minecraft.textureManager, minecraft.resourceManager, renderTarget, shaderLocation).also {
