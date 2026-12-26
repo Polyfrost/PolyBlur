@@ -172,7 +172,7 @@ public class Mixin_ApplyPhosphorBlur {
         } else {
             MotionBlur.render(target);
         }
-        if (PolyBlurConfig.INSTANCE.getStillBlur()) PhosphorBlur.render(target, this.resourcePool);
+        if (PolyBlurConfig.INSTANCE.getStillBlur()) PhosphorBlur.render(target);
     }
     //?}
 

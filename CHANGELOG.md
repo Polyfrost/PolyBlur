@@ -7,12 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added Still Blur
+
 ### Changed
 
 - Updated to OneConfig 1.12.1
+- Phosphor strength is now per 60 fps frame, so trails last as long at any frame rate (longer than before at high fps)
 
 ### Fixed
 
+- Fixed phosphor trails not fully fading at high frame rates
 - Fixed the blur being invisible on Intel GPUs that skip texture copies
 
 ## [2.2.12] - 2026-12-09
@@ -28,9 +34,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 
 - Dropped support for Minecraft 1.21.4–1.21.10
-- Phosphor strength is now per 60 fps frame, so trails last as long at any frame rate (longer than before at high fps)
-- Phosphor trails now fully fade at high frame rates
-- Added Still Blur
 
 ## [2.2.11] - 2026-11-17
 
