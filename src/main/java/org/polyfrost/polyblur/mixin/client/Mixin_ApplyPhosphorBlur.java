@@ -16,6 +16,10 @@ import org.polyfrost.polyblur.client.blur.FrameClock;
 import org.polyfrost.polyblur.client.blur.BlurPrewarm;
 import org.polyfrost.polyblur.client.blur.BlurSettings;
 import org.polyfrost.polyblur.client.blur.phosphor.PhosphorBlur;
+//? if =1.21.1 {
+/*import org.polyfrost.polyblur.client.blur.phosphor.LegacyProgram;
+import org.polyfrost.polyblur.client.blur.motion.VelocityTarget;
+*///?}
 //? if >1.21.5 || =1.8.9
 import org.polyfrost.polyblur.client.blur.phosphor.HybridHandPhosphor;
 import org.polyfrost.polyblur.client.blur.motion.MotionBlur;
@@ -49,6 +53,21 @@ public class Mixin_ApplyPhosphorBlur {
     *///?}
         FrameClock.tick();
     }
+
+    //? if <=1.21.1 {
+    /*//~ if =1.8.9 '"reloadShaders"' -> '"reload"'
+    @Inject(method = "reloadShaders", at = @At("HEAD"))
+    private void polyblur$dropOutdatedShaders(CallbackInfo ci) {
+        MotionBlur.free();
+        //? if =1.8.9 {
+        /^HybridHandPhosphor.free();
+        ^///?} else {
+        /^PhosphorBlur.free();
+        LegacyProgram.free();
+        VelocityTarget.free();
+        ^///?}
+    }
+    *///?}
 
     @Inject(
             //~ if =1.8.9 '"render"' -> '"render(FJ)V"'

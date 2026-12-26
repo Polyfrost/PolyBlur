@@ -62,6 +62,12 @@ object LegacyPassState {
         private val logger = LogManager.getLogger(LegacyProgram::class.java)
         private val cache = HashMap<String, LegacyProgram?>()
 
+        @JvmStatic
+        fun free() {
+            cache.values.forEach { it?.effect?.close() }
+            cache.clear()
+        }
+
         fun get(name: String): LegacyProgram? {
             if (cache.containsKey(name)) return cache[name]
 

@@ -3,6 +3,8 @@ package org.polyfrost.polyblur.client.blur.motion
 //? if =1.21.1 || =1.8.9 {
 /*import com.google.gson.JsonSyntaxException
 import com.mojang.blaze3d.pipeline.RenderTarget
+//~ if =1.8.9 'com.mojang.blaze3d.shaders' -> 'net.minecraft.client.render.shaders'
+import com.mojang.blaze3d.shaders.Program
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.PostChain
 import org.apache.logging.log4j.LogManager
@@ -18,6 +20,7 @@ object MotionBlur {
     private val shaderLocation = location("minecraft", "shaders/post/unity_motion_blur.json")
 
     private var postChain: PostChain? = null
+    private var loadFailed = false
     private var prevWidth = -1
     private var prevHeight = -1
 
@@ -33,7 +36,15 @@ object MotionBlur {
         shader.process(0f)
     }
 
+    @JvmStatic
+    fun free() {
+        postChain?.close()
+        postChain = null
+        loadFailed = false
+    }
+
     private fun getPostChain(renderTarget: RenderTarget): PostChain? {
+        if (loadFailed) return null
         if (postChain != null && renderTarget.viewWidth == prevWidth && renderTarget.viewHeight == prevHeight) {
             return postChain
         }
@@ -41,6 +52,8 @@ object MotionBlur {
         postChain?.close()
         postChain = null
 
+        // vanilla keeps the shader cached when a chain fails to load, even after a reload
+        Program.Type.FRAGMENT.programs.remove("unity_motion_blur")
         return try {
             val minecraft = Minecraft.getInstance()
             PostChain(minecraft.textureManager, minecraft.resourceManager, renderTarget, shaderLocation).also {
@@ -51,9 +64,11 @@ object MotionBlur {
             }
         } catch (e: IOException) {
             logger.error("Could not load motion blur", e)
+            loadFailed = true
             null
         } catch (e: JsonSyntaxException) {
             logger.error("Could not parse motion blur", e)
+            loadFailed = true
             null
         }
     }
