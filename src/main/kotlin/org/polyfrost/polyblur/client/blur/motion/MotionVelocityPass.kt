@@ -3,7 +3,7 @@ package org.polyfrost.polyblur.client.blur.motion
 //? if >1.21.5 {
 import com.mojang.blaze3d.pipeline.RenderTarget
 import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.renderpearl.api.pipeline.RenderPipeline
+import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.renderpearl.api.pipeline.UniformType
 import org.joml.Matrix4f
 import org.joml.Vector4f
@@ -21,7 +21,7 @@ import com.mojang.renderpearl.api.pipeline.BindGroupLayout
 import java.util.Optional
 //?} else {
 /*import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.renderpearl.api.vertex.VertexFormat
+import com.mojang.blaze3d.vertex.VertexFormat
 import java.util.OptionalInt
 *///?}
 
@@ -30,6 +30,8 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState
 //?} else
 //import com.mojang.blaze3d.platform.DepthTestFunction
 
+//? if >=26.4
+import net.minecraft.client.renderer.RenderPassLayouts
 import org.polyfrost.polyblur.client.blur.phosphor.BlurSampler
 
 object MotionVelocityPass {
@@ -47,7 +49,7 @@ object MotionVelocityPass {
     private val pipeline by lazy {
         RenderPipeline.builder()
             .withLocation(location(PolyBlurConstants.ID, "motion_velocity_pipeline"))
-            .withVertexShader("core/screenquad")
+            .withVertexShader("core/screentriangle")
             .withFragmentShader(location(PolyBlurConstants.ID, "post/motion_velocity"))
             //? if >=26.2 {
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
@@ -120,7 +122,9 @@ object MotionVelocityPass {
         // the main target is always allocated with depth, and the velocity targets with color
         RenderSystem.getDevice().createCommandEncoder().createRenderPass(
             { "PolyBlur/MotionVelocity" },
-            velTarget.getColorTextureView()!!,
+            //? if >=26.4
+            RenderPassLayouts.COLOR_ONLY,
+            checkNotNull(velTarget.getColorTextureView()),
             //? if >=26.2 {
             Optional.empty()
             //?}
@@ -129,16 +133,17 @@ object MotionVelocityPass {
             *///?}
         ).use { renderPass ->
             //? if >=26.3 {
-            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline))
+            //~ if >=26.4 '(pipeline)' -> '(pipeline, renderPass.activeSubpass())'
+            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()))
             //?} else {
             /*renderPass.setPipeline(pipeline)
             *///?}
             //? if >=26.3 {
-            renderPass.setUniform("DepthSampler", mainTarget.getDepthTextureView()!!, BlurSampler.linearClamp)
-            renderPass.setUniform("HistorySampler", histTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            renderPass.setUniform("DepthSampler", checkNotNull(mainTarget.getDepthTextureView()), BlurSampler.linearClamp)
+            renderPass.setUniform("HistorySampler", checkNotNull(histTarget.getColorTextureView()), BlurSampler.linearClamp)
             //?} else {
-            /*renderPass.bindTexture("DepthSampler", mainTarget.getDepthTextureView()!!, BlurSampler.linearClamp)
-            renderPass.bindTexture("HistorySampler", histTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            /*renderPass.bindTexture("DepthSampler", checkNotNull(mainTarget.getDepthTextureView()), BlurSampler.linearClamp)
+            renderPass.bindTexture("HistorySampler", checkNotNull(histTarget.getColorTextureView()), BlurSampler.linearClamp)
             *///?}
             renderPass.setUniform("VelocityConfig", MotionVelocityUniforms.buffer)
             FullscreenPass.draw(renderPass)

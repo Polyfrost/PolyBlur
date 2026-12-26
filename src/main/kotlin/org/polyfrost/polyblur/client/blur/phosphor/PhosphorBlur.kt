@@ -46,7 +46,7 @@ import org.polyfrost.polyblur.mixin.client.PostChainAccessor
             previous?.destroyBuffers()
             previous = RenderTarget(width, height, false)
         }
-        val prev = previous!!
+        val prev = checkNotNull(previous)
         val continuous = !resized && FrameClock.frame - lastFrame in 0..1
         lastFrame = FrameClock.frame
 
@@ -228,7 +228,7 @@ object PhosphorBlur {
 
 //? if =1.8.9 {
 /*fun PostChain.setUniform(name: String, value: Float) {
-    for (pass in (this as PostChainAccessor).passes) {
+    for (pass in passes) {
         pass.effect.getUniform(name)?.set(value)
     }
 }
@@ -239,7 +239,7 @@ fun PostChain.processLegacy(passes: IntRange? = null) {
     GlStateManager.matrixMode(GL11.GL_TEXTURE)
     GlStateManager.pushMatrix()
     GlStateManager.loadIdentity()
-    if (passes == null) process(0f) else (this as PostChainAccessor).passes.slice(passes).forEach { it.process(0f) }
+    if (passes == null) process(0f) else this.passes.slice(passes).forEach { it.process(0f) }
     GlStateManager.popMatrix()
     GlStateManager.matrixMode(GL11.GL_MODELVIEW)
     for (unit in MAX_SAMPLER_UNIT downTo 1) {
@@ -252,16 +252,15 @@ fun PostChain.processLegacy(passes: IntRange? = null) {
     GlStateManager.disableBlend()
     GlStateManager.enableDepthTest()
     GlStateManager.enableAlphaTest()
-    Minecraft.getInstance().renderTarget.bindWrite(true)
+    Minecraft.getInstance().mainRenderTarget.bindWrite(true)
 }
 *///?}
 *///?}
 
 //? if >1.21.5 {
 import com.mojang.blaze3d.pipeline.RenderTarget
-import com.mojang.blaze3d.resource.CrossFrameResourcePool
 import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.renderpearl.api.pipeline.RenderPipeline
+import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.renderpearl.api.pipeline.UniformType
 import org.polyfrost.polyblur.PolyBlurConstants
 import org.polyfrost.polyblur.client.PolyBlurConfig
@@ -275,7 +274,7 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
 import java.util.Optional
 //?} else {
 /*import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.renderpearl.api.vertex.VertexFormat
+import com.mojang.blaze3d.vertex.VertexFormat
 import java.util.OptionalInt
 *///?}
 
@@ -284,11 +283,14 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState
 //?} else
 //import com.mojang.blaze3d.platform.DepthTestFunction
 
+//? if >=26.4
+import net.minecraft.client.renderer.RenderPassLayouts
+
 object PhosphorBlur {
     private val pipeline by lazy {
         RenderPipeline.builder()
             .withLocation(location(PolyBlurConstants.ID, "phosphor_motion_blur_pipeline"))
-            .withVertexShader("core/screenquad")
+            .withVertexShader("core/screentriangle")
             .withFragmentShader(location(PolyBlurConstants.ID, "post/phosphor_motion_blur"))
             //? if >=26.2 {
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
@@ -337,9 +339,7 @@ object PhosphorBlur {
     internal fun prewarm() = BlurPrewarm.compile(pipeline)
 
     @JvmStatic
-    // the pool is only used by the 1.21.4/1.21.5 variants, kept so the mixin call sites stay shared
-    @Suppress("UNUSED_PARAMETER")
-    fun render(renderTarget: RenderTarget, resourcePool: CrossFrameResourcePool) =
+    fun render(renderTarget: RenderTarget) =
         // BlurProfiler.section("phosphor") { renderInner(renderTarget) }
         renderInner(renderTarget)
 
@@ -365,7 +365,9 @@ object PhosphorBlur {
         // all targets here are allocated with a color attachment
         RenderSystem.getDevice().createCommandEncoder().createRenderPass(
             { "PolyBlur/Phosphor" },
-            tempTarget.getColorTextureView()!!,
+            //? if >=26.4
+            RenderPassLayouts.COLOR_ONLY,
+            checkNotNull(tempTarget.getColorTextureView()),
             //? if >=26.2 {
             Optional.empty()
             //?}
@@ -374,20 +376,21 @@ object PhosphorBlur {
             *///?}
         ).use { renderPass ->
             //? if >=26.3 {
-            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline))
+            //~ if >=26.4 '(pipeline)' -> '(pipeline, renderPass.activeSubpass())'
+            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()))
             //?} else {
             /*renderPass.setPipeline(pipeline)
             *///?}
 
             //? if >=26.3 {
-            renderPass.setUniform("DiffuseSampler", renderTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            renderPass.setUniform("DiffuseSampler", checkNotNull(renderTarget.getColorTextureView()), BlurSampler.linearClamp)
             //?} else {
-            /*renderPass.bindTexture("DiffuseSampler", renderTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            /*renderPass.bindTexture("DiffuseSampler", checkNotNull(renderTarget.getColorTextureView()), BlurSampler.linearClamp)
             *///?}
             //? if >=26.3 {
-            renderPass.setUniform("PrevSampler", prevTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            renderPass.setUniform("PrevSampler", checkNotNull(prevTarget.getColorTextureView()), BlurSampler.linearClamp)
             //?} else {
-            /*renderPass.bindTexture("PrevSampler", prevTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            /*renderPass.bindTexture("PrevSampler", checkNotNull(prevTarget.getColorTextureView()), BlurSampler.linearClamp)
             *///?}
 
             renderPass.setUniform("BlurConfig", PhosphorBlurUniforms.buffer)

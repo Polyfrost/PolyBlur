@@ -62,9 +62,8 @@ object MotionBlur {
 
 //? if >1.21.5 {
 import com.mojang.blaze3d.pipeline.RenderTarget
-import com.mojang.blaze3d.resource.CrossFrameResourcePool
 import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.renderpearl.api.pipeline.RenderPipeline
+import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.renderpearl.api.pipeline.UniformType
 import org.polyfrost.polyblur.PolyBlurConstants
 import org.polyfrost.polyblur.client.blur.phosphor.FullscreenPass
@@ -78,7 +77,7 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
 import java.util.Optional
 //?} else {
 /*import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import com.mojang.renderpearl.api.vertex.VertexFormat
+import com.mojang.blaze3d.vertex.VertexFormat
 import java.util.OptionalInt
 *///?}
 
@@ -87,13 +86,15 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState
 //?} else
 //import com.mojang.blaze3d.platform.DepthTestFunction
 
+//? if >=26.4
+import net.minecraft.client.renderer.RenderPassLayouts
 import org.polyfrost.polyblur.client.blur.phosphor.BlurSampler
 
 object MotionBlur {
     private val pipeline by lazy {
         RenderPipeline.builder()
             .withLocation(location(PolyBlurConstants.ID, "unity_motion_blur_pipeline"))
-            .withVertexShader("core/screenquad")
+            .withVertexShader("core/screentriangle")
             .withFragmentShader(location(PolyBlurConstants.ID, "post/unity_motion_blur"))
             //? if >=26.2 {
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
@@ -129,9 +130,7 @@ object MotionBlur {
     }
 
     @JvmStatic
-    // the pool is only used by the 1.21.4/1.21.5 variants, kept so the mixin call sites stay shared
-    @Suppress("UNUSED_PARAMETER")
-    fun render(renderTarget: RenderTarget, resourcePool: CrossFrameResourcePool) {
+    fun render(renderTarget: RenderTarget) {
         if (!RenderTargetTracker.isAttachmentInSync(renderTarget)) return
 
         InternalTargetTracker.updateSize(renderTarget.width, renderTarget.height)
@@ -149,7 +148,9 @@ object MotionBlur {
         // all targets here are allocated with a color attachment
         RenderSystem.getDevice().createCommandEncoder().createRenderPass(
             { "PolyBlur/Motion" },
-            tempTarget.getColorTextureView()!!,
+            //? if >=26.4
+            RenderPassLayouts.COLOR_ONLY,
+            checkNotNull(tempTarget.getColorTextureView()),
             //? if >=26.2 {
             Optional.empty()
             //?}
@@ -158,15 +159,16 @@ object MotionBlur {
             *///?}
         ).use { renderPass ->
             //? if >=26.3 {
-            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline))
+            //~ if >=26.4 '(pipeline)' -> '(pipeline, renderPass.activeSubpass())'
+            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()))
             //?} else {
             /*renderPass.setPipeline(pipeline)
             *///?}
 
             //? if >=26.3 {
-            renderPass.setUniform("DiffuseSampler", renderTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            renderPass.setUniform("DiffuseSampler", checkNotNull(renderTarget.getColorTextureView()), BlurSampler.linearClamp)
             //?} else {
-            /*renderPass.bindTexture("DiffuseSampler", renderTarget.getColorTextureView()!!, BlurSampler.linearClamp)
+            /*renderPass.bindTexture("DiffuseSampler", checkNotNull(renderTarget.getColorTextureView()), BlurSampler.linearClamp)
             *///?}
 
             renderPass.setUniform("MotionBlurConfig", MotionBlurUniforms.buffer)
