@@ -23,7 +23,7 @@ object MotionVelocityPass {
     fun run(mainTarget: RenderTarget) {
         if (!WorldCamera.hasPrev) return
 
-        val program = LegacyProgram.get("motion_velocity") ?: return
+        val program = LegacyProgram.get("motion_velocity") ?: return VelocityTarget.free()
 
         val velTarget = VelocityTarget.beginFrame(mainTarget.width, mainTarget.height)
         val histTarget = VelocityTarget.history ?: return

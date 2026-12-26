@@ -64,6 +64,15 @@ object VelocityTarget {
         return if (parity) a else b
     }
 
+    //? if =1.21.1 {
+    /*fun free() {
+        targetA?.destroyBuffers()
+        targetB?.destroyBuffers()
+        targetA = null
+        targetB = null
+    }
+    *///?}
+
     val current: RenderTarget? get() = if (parity) targetA else targetB
 
     val history: RenderTarget? get() = if (parity) targetB else targetA
