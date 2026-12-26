@@ -16,8 +16,10 @@ import org.polyfrost.polyblur.client.blur.FrameClock;
 import org.polyfrost.polyblur.client.blur.BlurPrewarm;
 import org.polyfrost.polyblur.client.blur.BlurSettings;
 import org.polyfrost.polyblur.client.blur.phosphor.PhosphorBlur;
-//? if =1.21.1
-//import org.polyfrost.polyblur.client.blur.phosphor.LegacyProgram;
+//? if =1.21.1 {
+/*import org.polyfrost.polyblur.client.blur.phosphor.LegacyProgram;
+import org.polyfrost.polyblur.client.blur.motion.VelocityTarget;
+*///?}
 //? if >1.21.5 || =1.8.9
 import org.polyfrost.polyblur.client.blur.phosphor.HybridHandPhosphor;
 import org.polyfrost.polyblur.client.blur.motion.MotionBlur;
@@ -62,6 +64,7 @@ public class Mixin_ApplyPhosphorBlur {
         ^///?} else {
         /^PhosphorBlur.free();
         LegacyProgram.free();
+        VelocityTarget.free();
         ^///?}
     }
     *///?}

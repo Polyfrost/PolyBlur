@@ -65,7 +65,8 @@ object VelocityTarget {
     }
 
     //? if =1.21.1 {
-    /*fun free() {
+    /*@JvmStatic
+    fun free() {
         targetA?.destroyBuffers()
         targetB?.destroyBuffers()
         targetA = null
