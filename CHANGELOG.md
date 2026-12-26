@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed Unity and Hybrid blur smearing the screen for a frame when switching perspective
 - Fixed the blur being invisible on Intel GPUs that skip texture copies
 
 ## [2.2.12] - 2026-12-09
