@@ -25,15 +25,15 @@ object VelocityTarget {
 
     private fun create(width: Int, height: Int): TextureTarget {
         val target =
-        //? if >=26.3 {
-        TextureTarget("PolyBlur Velocity", width, height, GpuFormat.RGBA8_UNORM, null)
-        //?} elif >=26.2 {
-        /*TextureTarget("PolyBlur Velocity", width, height, false, GpuFormat.RGBA8_UNORM)
-        *///?} elif >=1.21.5 {
-        /*TextureTarget("PolyBlur Velocity", width, height, false)
-        *///?} else {
-        /*TextureTarget(width, height, false, Minecraft.ON_OSX)
-        *///?}
+            //? if >=26.3 {
+            TextureTarget("PolyBlur Velocity", width, height, GpuFormat.RGBA8_UNORM, null)
+            //?} elif >=26.2 {
+            /*TextureTarget("PolyBlur Velocity", width, height, false, GpuFormat.RGBA8_UNORM)
+            *///?} elif >=1.21.5 {
+            /*TextureTarget("PolyBlur Velocity", width, height, false)
+            *///?} else {
+            /*TextureTarget(width, height, false, Minecraft.ON_OSX)
+            *///?}
         //? if <1.21.5 {
         /*target.setFilterMode(GL11.GL_LINEAR)
         // zero velocity encodes to the middle of the range, so the history buffer must not start black
@@ -48,17 +48,20 @@ object VelocityTarget {
     fun beginFrame(mainWidth: Int, mainHeight: Int): RenderTarget {
         val width = half(mainWidth)
         val height = half(mainHeight)
-        if (targetA == null || width != w || height != h) {
-            targetA?.destroyBuffers()
-            targetB?.destroyBuffers()
-            targetA = create(width, height)
-            targetB = create(width, height)
+        var a = targetA
+        var b = targetB
+        if (a == null || b == null || width != w || height != h) {
+            a?.destroyBuffers()
+            b?.destroyBuffers()
+            a = create(width, height)
+            b = create(width, height)
+            targetA = a
+            targetB = b
             w = width
             h = height
         }
         parity = !parity
-        // both are assigned together above
-        return if (parity) targetA!! else targetB!!
+        return if (parity) a else b
     }
 
     val current: RenderTarget? get() = if (parity) targetA else targetB
