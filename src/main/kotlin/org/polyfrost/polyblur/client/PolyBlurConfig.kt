@@ -11,10 +11,10 @@ object PolyBlurConfig : KtConfig(
 ) {
     var isEnabled by switch(def = true, name = "Enabled", description = "Turns PolyBlur on or off.")
     var blurType by dropdown(
-        options = arrayOf("Phosphor", "Unity", "Hybrid"),
+        options = arrayOf("Phosphor", "Unity", "Hybrid", "Accumulation"),
         def = 2,
         name = "Blur Type",
-        description = "Phosphor smears old frames together. Unity blurs along camera movement. Hybrid uses Unity for the world and Phosphor for your hand."
+        description = "Phosphor smears old frames together. Unity blurs along camera movement. Hybrid uses Unity for the world and Phosphor for your hand. Accumulation averages recent frames while you move and clears when you stop."
     )
     var phosphorMode by dropdown(
         options = arrayOf("Weighted Max", "Linear Mix", "Alpha Decay"),
@@ -43,6 +43,13 @@ object PolyBlurConfig : KtConfig(
         name = "Motion Blur Samples",
         description = "How many samples the blur is built from. Higher is smoother but costs more FPS."
     )
+    var accumulationFrames by slider(
+        min = 2f,
+        max = 16f,
+        def = 6f,
+        name = "Accumulation Frames",
+        description = "How many recent frames Accumulation blends together. Higher is smoother with a longer trail."
+    )
 
     var velocityBuffer by switch(
         def = true,
@@ -62,6 +69,12 @@ object PolyBlurConfig : KtConfig(
 
     init {
         hideIf(::phosphorMode) { blurType != 0 && blurType != 2 }
+        hideIf(::accumulationFrames) { blurType != 3 }
+        hideIf(::motionBlurSamples) { blurType == 3 }
+        //? if >1.8.9
+        //hideIf(::velocityBuffer) { blurType == 3 }
+        //? if >1.8.9
+        //hideIf(::translationParallax) { blurType == 3 }
         hideIf(::blurHand) { blurType == 2 }
         hideIf(::handBlurStrength) { blurType != 2 }
         //? if =1.8.9 {

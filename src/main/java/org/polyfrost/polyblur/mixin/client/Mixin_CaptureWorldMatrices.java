@@ -2,6 +2,7 @@ package org.polyfrost.polyblur.mixin.client;
 
 //? if >1.8.9
 import net.minecraft.client.renderer.LevelRenderer;
+import org.polyfrost.polyblur.client.blur.accumulation.AccumulationBlur;
 import org.spongepowered.asm.mixin.Mixin;
 //? if =1.8.9 {
 /*import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -106,7 +107,9 @@ public class Mixin_CaptureWorldMatrices {
             return;
         }
 
-        if (PolyBlurConfig.INSTANCE.getBlurType() == 1) {
+        if (PolyBlurConfig.INSTANCE.getBlurType() == 3) {
+            AccumulationBlur.render(target);
+        } else if (PolyBlurConfig.INSTANCE.getBlurType() == 1) {
             MotionBlur.render(target);
         } else {
             PhosphorBlur.render(target);
@@ -136,7 +139,10 @@ public class Mixin_CaptureWorldMatrices {
         boolean blurHand = PolyBlurConfig.INSTANCE.getBlurType() == 2 || PolyBlurConfig.INSTANCE.getBlurHand();
 
         if (PolyBlurConfig.INSTANCE.getBlurType() != 1) {
-            if (!blurHand) PhosphorBlur.render(target);
+            if (!blurHand) {
+                if (PolyBlurConfig.INSTANCE.getBlurType() == 3) AccumulationBlur.render(target);
+                else PhosphorBlur.render(target);
+            }
             return;
         }
 
@@ -240,9 +246,10 @@ public class Mixin_CaptureWorldMatrices {
 
         int blurType = PolyBlurConfig.INSTANCE.getBlurType();
 
-        if (blurType == 0) {
+        if (blurType == 0 || blurType == 3) {
             if (!PolyBlurConfig.INSTANCE.getBlurHand()) {
-                PhosphorBlur.render(Minecraft.getInstance().getMainRenderTarget());
+                if (blurType == 3) AccumulationBlur.render(Minecraft.getInstance().getMainRenderTarget());
+                else PhosphorBlur.render(Minecraft.getInstance().getMainRenderTarget());
             }
             return;
         }
@@ -295,9 +302,10 @@ public class Mixin_CaptureWorldMatrices {
 
         int blurType = PolyBlurConfig.INSTANCE.getBlurType();
 
-        if (blurType == 0) {
+        if (blurType == 0 || blurType == 3) {
             if (!PolyBlurConfig.INSTANCE.getBlurHand()) {
-                PhosphorBlur.render(mainTarget);
+                if (blurType == 3) AccumulationBlur.render(mainTarget);
+                else PhosphorBlur.render(mainTarget);
             }
             return;
         }
