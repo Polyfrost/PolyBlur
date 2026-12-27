@@ -4,8 +4,6 @@ package org.polyfrost.polyblur.client.blur.phosphor
 /*import com.mojang.blaze3d.pipeline.RenderTarget
 import com.mojang.blaze3d.pipeline.TextureTarget
 import com.mojang.blaze3d.systems.RenderSystem
-import com.mojang.renderpearl.backend.opengl.GlStateManager
-import org.lwjgl.opengl.GL30
 
 import net.minecraft.client.Minecraft
 
@@ -37,7 +35,7 @@ object LegacyScratchTarget {
     }
 }
 
-// framebuffer copy that leaves the destination bound for writing
+// fullscreen draw that leaves the destination bound for writing
 object LegacyBlit {
     fun blit(srcTarget: RenderTarget, dstTarget: RenderTarget): Boolean {
         RenderSystem.assertOnRenderThread()
@@ -46,14 +44,8 @@ object LegacyBlit {
             return false
         }
 
-        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, srcTarget.frameBufferId)
-        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, dstTarget.frameBufferId)
-        GlStateManager._glBlitFrameBuffer(
-            0, 0, srcTarget.width, srcTarget.height,
-            0, 0, dstTarget.width, dstTarget.height,
-            GL30.GL_COLOR_BUFFER_BIT, GL30.GL_NEAREST
-        )
-        GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, dstTarget.frameBufferId)
+        dstTarget.bindWrite(true)
+        srcTarget.blitToScreen(dstTarget.width, dstTarget.height)
         return true
     }
 }
