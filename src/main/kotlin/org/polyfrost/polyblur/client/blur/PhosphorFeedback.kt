@@ -1,6 +1,7 @@
 package org.polyfrost.polyblur.client.blur
 
 import kotlin.math.pow
+import org.polyfrost.polyblur.client.PolyBlurConfig
 
 object PhosphorFeedback {
     private const val TUNED_FPS = 60f
