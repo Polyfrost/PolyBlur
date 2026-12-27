@@ -6,9 +6,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import net.minecraft.client.render.ItemInHandRenderer;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.model.block.ModelTransformations;
-import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.item.ItemStack;
+import net.minecraft.client.resource.model.ModelTransformations;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.polyfrost.polyblur.client.PolyBlurConfig;
@@ -32,8 +32,8 @@ public class Mixin_HandTranslucentDepth {
     private static final ByteBuffer polyblur$colorMask = BufferUtils.createByteBuffer(16);
 
     @Inject(
-            method = "render(Lnet/minecraft/entity/living/LivingEntity;Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/render/model/block/ModelTransformations$Type;)V",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/platform/GlStateManager;depthMask(Z)V", ordinal = 1)
+            method = "render(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/client/resource/model/ModelTransformations$Type;)V",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/GlStateManager;depthMask(Z)V", ordinal = 1)
     )
     private void polyblur$writeTranslucentHandDepth(LivingEntity entity, ItemStack stack, ModelTransformations.Type type, CallbackInfo ci) {
         if (type != ModelTransformations.Type.FIRST_PERSON || !GLX.usePostProcess || !PolyBlurConfig.INSTANCE.isEnabled() || PolyBlurConfig.INSTANCE.getBlurType() != 2) {
