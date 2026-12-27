@@ -41,7 +41,7 @@ import org.lwjgl.opengl.GL14
 
     @JvmStatic
     val currentStrength: Float
-        get() = PhosphorFeedback.of(phosphorMode, PolyBlurConfig.strength)
+        get() = PhosphorFeedback.world
 
     @JvmStatic
     fun render(renderTarget: RenderTarget) {
@@ -124,7 +124,7 @@ object PhosphorBlur {
 
     @JvmStatic
     val currentStrength: Float
-        get() = PhosphorFeedback.of(phosphorMode, PolyBlurConfig.strength)
+        get() = PhosphorFeedback.world
 
     @JvmStatic
     fun render(renderTarget: RenderTarget) {
@@ -273,7 +273,7 @@ object PhosphorBlur {
 
     @JvmStatic
     val currentStrength: Float
-        get() = PhosphorFeedback.of(phosphorMode, PolyBlurConfig.strength)
+        get() = PhosphorFeedback.world
 
     internal fun prewarm() = BlurPrewarm.compile(pipeline)
 
