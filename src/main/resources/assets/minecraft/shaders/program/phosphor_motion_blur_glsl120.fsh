@@ -14,9 +14,11 @@ float dither() {
 }
 
 void main() {
+    // blur by TheKodeToad in Sol Client credit to them
+    // https://stackoverflow.com/questions/37913286/glsl-motion-blur-post-processing-2-textures-going-to-the-shader-are-the-same
+
     vec3 prev = texture2D(PrevSampler, gl_FragCoord.xy / InSize).rgb;
 
-    // the blend state mixes this with the current frame, by BlendFactor in every mode but weighted max
     if (Mode < 0.5) {
         gl_FragColor = vec4(prev * BlendFactor + dither(), 1.0);
     } else {

@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Updated to OneConfig 1.12.1
-- Phosphor strength is now per 60 fps frame, so trails last as long at any frame rate (longer than before at high fps)
+- Phosphor strength is now per 60 fps frame, so trails last as long at any frame rate (longer than before above 60 fps, shorter below)
 
 ### Fixed
 
