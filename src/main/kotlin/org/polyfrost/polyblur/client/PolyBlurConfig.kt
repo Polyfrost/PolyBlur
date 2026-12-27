@@ -9,55 +9,55 @@ object PolyBlurConfig : KtConfig(
     category = Category.COMBAT,
     icon = "/assets/polyblur/polyblur_dark.svg"
 ) {
-    var isEnabled by switch(def = true, name = "Enabled", description = "Turns PolyBlur on or off.")
+    var isEnabled by switch(def = true, name = "polyblur.config.enabled", description = "polyblur.config.enabled.description")
     var blurType by dropdown(
-        options = arrayOf("Phosphor", "Unity", "Hybrid"),
+        options = arrayOf("polyblur.config.blur-type.option.phosphor", "polyblur.config.blur-type.option.unity", "polyblur.config.blur-type.option.hybrid"),
         def = 2,
-        name = "Blur Type",
-        description = "Phosphor smears old frames together. Unity blurs along camera movement. Hybrid uses Unity for the world and Phosphor for your hand."
+        name = "polyblur.config.blur-type",
+        description = "polyblur.config.blur-type.description"
     )
     var phosphorMode by dropdown(
-        options = arrayOf("Weighted Max", "Linear Mix", "Alpha Decay"),
+        options = arrayOf("polyblur.config.phosphor-mode.option.weighted-max", "polyblur.config.phosphor-mode.option.linear-mix", "polyblur.config.phosphor-mode.option.alpha-decay"),
         def = 2,
-        name = "Phosphor Mode",
-        description = "How each frame blends with the last one. Changes how the trail looks and how long it sticks around."
+        name = "polyblur.config.phosphor-mode",
+        description = "polyblur.config.phosphor-mode.description"
     )
     var strength by slider(
         min = 1f,
         max = 10f,
         def = 3f,
-        name = "Blur Strength",
-        description = "How strong the blur is."
+        name = "polyblur.config.strength",
+        description = "polyblur.config.strength.description"
     )
     var handBlurStrength by slider(
         min = 1f,
         max = 10f,
         def = 5f,
-        name = "Hand Blur Strength",
-        description = "How strong the blur is on your held item in Hybrid mode."
+        name = "polyblur.config.hand-blur-strength",
+        description = "polyblur.config.hand-blur-strength.description"
     )
     var motionBlurSamples by slider(
         min = 4f,
         max = 32f,
         def = 16f,
-        name = "Motion Blur Samples",
-        description = "How many samples the blur is built from. Higher is smoother but costs more FPS."
+        name = "polyblur.config.motion-blur-samples",
+        description = "polyblur.config.motion-blur-samples.description"
     )
 
     var velocityBuffer by switch(
         def = true,
-        name = "Velocity Buffer",
-        description = "Tracks per pixel movement for a more accurate blur. Ignored while Iris shaders are on."
+        name = "polyblur.config.velocity-buffer",
+        description = "polyblur.config.velocity-buffer.description"
     )
     var translationParallax by switch(
         def = true,
-        name = "Translation Parallax",
-        description = "Also blurs when you walk around, not only when you turn the camera."
+        name = "polyblur.config.translation-parallax",
+        description = "polyblur.config.translation-parallax.description"
     )
     var blurHand by switch(
         def = true,
-        name = "Blur Hand",
-        description = "Blurs your held item along with the world."
+        name = "polyblur.config.blur-hand",
+        description = "polyblur.config.blur-hand.description"
     )
 
     init {
