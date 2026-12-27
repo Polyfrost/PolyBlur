@@ -8,10 +8,7 @@ object PhosphorFeedback {
 
     @JvmStatic
     val world: Float
-        get() = of(
-            PolyBlurConfig.phosphorMode,
-            if (PolyBlurConfig.blurType == 1) PolyBlurConfig.stillBlurStrength else PolyBlurConfig.strength
-        )
+        get() = of(PolyBlurConfig.phosphorMode, PolyBlurConfig.strength)
 
     @JvmStatic
     fun of(mode: Int, strength: Float): Float {
