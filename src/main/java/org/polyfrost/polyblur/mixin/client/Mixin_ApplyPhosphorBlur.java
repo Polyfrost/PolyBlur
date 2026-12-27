@@ -95,7 +95,7 @@ public class Mixin_ApplyPhosphorBlur {
         //? if <=1.21.1
         //boolean useMotion = PolyBlurConfig.INSTANCE.getBlurType() == 1;
         //? if =1.8.9 {
-        /*if (!GLX.usePostProcess) return;
+        /*if (!GLX.useFbo() || !GLX.usePostProcess) return;
         RenderTarget target = this.minecraft.getMainRenderTarget();
         if (PolyBlurConfig.INSTANCE.getBlurType() == 2) {
             HybridHandPhosphor.render(target);
