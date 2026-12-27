@@ -7,21 +7,33 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.PostChain
 import org.apache.logging.log4j.LogManager
 import org.polyfrost.polyblur.client.PolyBlurConfig
+import org.polyfrost.polyblur.client.blur.FrameClock
 import org.polyfrost.polyblur.client.blur.PhosphorFeedback
 import java.io.IOException
 //? if =1.8.9 {
 /*import com.mojang.renderpearl.backend.opengl.GlStateManager
+import net.minecraft.client.render.Effect
 import net.minecraft.client.render.platform.GLX
 import org.lwjgl.opengl.GL11
-import org.lwjgl.opengl.GL13
 import org.lwjgl.opengl.GL14
-import org.polyfrost.polyblur.client.blur.FrameClock
 *///?}
 
 //? if =1.8.9 {
 /*object PhosphorBlur {
+    private val logger = LogManager.getLogger(PhosphorBlur::class.java)
     private var previous: RenderTarget? = null
     private var lastFrame = -1L
+    private val effect by lazy {
+        try {
+            Effect(Minecraft.getInstance().resourceManager, "phosphor_motion_blur")
+        } catch (e: IOException) {
+            logger.error("Could not load motion blur", e)
+            null
+        } catch (e: JsonSyntaxException) {
+            logger.error("Could not parse motion blur", e)
+            null
+        }
+    }
 
     @JvmStatic
     val phosphorMode: Int
@@ -45,67 +57,48 @@ import org.polyfrost.polyblur.client.blur.FrameClock
         lastFrame = FrameClock.frame
 
         renderTarget.bindWrite(true)
-        blendPrevious(prev, if (continuous) currentStrength.coerceIn(0f, 0.99f) else 0f)
+        blendPrevious(prev, if (continuous) currentStrength else 0f)
         GlStateManager.bindTexture(prev.colorTextureId)
         GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, width, height)
     }
 
     // also runs on restart frames with no feedback, so main always ends up with alpha 1 like the post chain left it
     private fun blendPrevious(prev: RenderTarget, feedback: Float) {
+        val effect = effect ?: return
         for (unit in MAX_SAMPLER_UNIT downTo 1) {
             GlStateManager.activeTexture(GLX.GL_TEXTURE0 + unit)
             GlStateManager.disableTexture()
         }
-        GlStateManager.activeTexture(GLX.GL_TEXTURE0)
-        GlStateManager.enableTexture()
-        GlStateManager.bindTexture(prev.colorTextureId)
+        effect.setSampler("PrevSampler", prev)
+        effect.safeGetUniform("InSize").set(prev.width.toFloat(), prev.height.toFloat())
+        effect.safeGetUniform("BlendFactor").set(feedback)
+        effect.safeGetUniform("Mode").set(phosphorMode.toFloat())
+        effect.safeGetUniform("DitherPhase").set(FrameClock.ditherPhase)
+        effect.apply()
         GlStateManager.colorMask(true, true, true, true)
         GlStateManager.disableDepthTest()
         GlStateManager.depthMask(false)
         GlStateManager.disableAlphaTest()
         GlStateManager.disableLighting()
         GlStateManager.enableBlend()
-        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, GL13.GL_COMBINE)
-        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_COMBINE_RGB, GL11.GL_MODULATE)
-        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_SOURCE0_RGB, GL11.GL_TEXTURE)
-        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_SOURCE1_RGB, GL13.GL_PRIMARY_COLOR)
-        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_OPERAND0_RGB, GL11.GL_SRC_COLOR)
-        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_OPERAND1_RGB, GL11.GL_SRC_COLOR)
-        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_COMBINE_ALPHA, GL11.GL_REPLACE)
-        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_SOURCE0_ALPHA, GL13.GL_PRIMARY_COLOR)
-        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_OPERAND0_ALPHA, GL11.GL_SRC_ALPHA)
         GL14.glBlendEquation(if (phosphorMode == 0) GL14.GL_MAX else GL14.GL_FUNC_ADD)
-        if (phosphorMode == 0) {
-            GlStateManager.color4f(feedback, feedback, feedback, 1f)
-        } else {
-            GlStateManager.color4f(1f, 1f, 1f, 1f)
-            GL14.glBlendColor(0f, 0f, 0f, if (phosphorMode == 2) minOf(0.675f, feedback * 0.95f) else feedback)
+        if (phosphorMode != 0) {
+            GL14.glBlendColor(0f, 0f, 0f, feedback)
             GlStateManager.blendFuncSeparate(
                 GL14.GL_CONSTANT_ALPHA, GL14.GL_ONE_MINUS_CONSTANT_ALPHA, GL11.GL_ONE, GL11.GL_ZERO
             )
         }
-        for (mode in MATRIX_MODES) {
-            GlStateManager.matrixMode(mode)
-            GlStateManager.pushMatrix()
-            GlStateManager.loadIdentity()
-        }
 
         GL11.glBegin(GL11.GL_QUADS)
-        GL11.glTexCoord2f(0f, 0f); GL11.glVertex2f(-1f, -1f)
-        GL11.glTexCoord2f(1f, 0f); GL11.glVertex2f(1f, -1f)
-        GL11.glTexCoord2f(1f, 1f); GL11.glVertex2f(1f, 1f)
-        GL11.glTexCoord2f(0f, 1f); GL11.glVertex2f(-1f, 1f)
+        GL11.glVertex2f(-1f, -1f)
+        GL11.glVertex2f(1f, -1f)
+        GL11.glVertex2f(1f, 1f)
+        GL11.glVertex2f(-1f, 1f)
         GL11.glEnd()
 
-        for (mode in MATRIX_MODES.reversedArray()) {
-            GlStateManager.matrixMode(mode)
-            GlStateManager.popMatrix()
-        }
-        GlStateManager.matrixMode(GL11.GL_MODELVIEW)
+        effect.clear()
+        GlStateManager.enableTexture()
         GL14.glBlendEquation(GL14.GL_FUNC_ADD)
-        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_COMBINE_ALPHA, GL11.GL_MODULATE)
-        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL13.GL_SOURCE0_ALPHA, GL11.GL_TEXTURE)
-        GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, GL11.GL_MODULATE)
         GlStateManager.blendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO)
         GlStateManager.color4f(1f, 1f, 1f, 1f)
         GlStateManager.disableBlend()
@@ -114,8 +107,6 @@ import org.polyfrost.polyblur.client.blur.FrameClock
         GlStateManager.enableDepthTest()
         GlStateManager.colorMask(true, true, true, true)
     }
-
-    private val MATRIX_MODES = intArrayOf(GL11.GL_TEXTURE, GL11.GL_PROJECTION, GL11.GL_MODELVIEW)
 }
 *///?} else {
 object PhosphorBlur {
@@ -125,6 +116,7 @@ object PhosphorBlur {
     private var postChain: PostChain? = null
     private var prevWidth = -1
     private var prevHeight = -1
+    private var lastFrame = -1L
 
     @JvmStatic
     val phosphorMode: Int
@@ -137,8 +129,11 @@ object PhosphorBlur {
     @JvmStatic
     fun render(renderTarget: RenderTarget) {
         val shader = getPostChain(renderTarget) ?: return
-        shader.setUniform("BlendFactor", currentStrength)
+        val continuous = FrameClock.frame == lastFrame + 1
+        lastFrame = FrameClock.frame
+        shader.setUniform("BlendFactor", if (continuous) currentStrength else 0f)
         shader.setUniform("Mode", phosphorMode.toFloat())
+        shader.setUniform("DitherPhase", FrameClock.ditherPhase)
         shader.process(0f)
     }
 
@@ -155,6 +150,7 @@ object PhosphorBlur {
             PostChain(minecraft.textureManager, minecraft.resourceManager, renderTarget, shaderLocation).also {
                 it.resize(renderTarget.viewWidth, renderTarget.viewHeight)
                 postChain = it
+                lastFrame = -1L
                 prevWidth = renderTarget.viewWidth
                 prevHeight = renderTarget.viewHeight
             }

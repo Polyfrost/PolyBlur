@@ -10,9 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Updated to OneConfig 1.12.1
+- Phosphor strength is now per 60 fps frame, so trails last as long at any frame rate (longer than before above 60 fps, shorter below)
 
 ### Fixed
 
+- Fixed phosphor trails not fully fading at high frame rates
 - Fixed the blur being invisible on Intel GPUs that skip texture copies
 
 ## [2.2.12] - 2026-12-09

@@ -11,6 +11,9 @@ object FrameClock {
     var frame = 0L
         private set
 
+    val ditherPhase: Float
+        get() = ((frame * 0.618034) % 1.0).toFloat()
+
     val timeScale: Float
         get() = (1f / REF_FPS) / dt
 

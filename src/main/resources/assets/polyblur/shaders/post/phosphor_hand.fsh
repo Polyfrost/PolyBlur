@@ -20,7 +20,13 @@ layout(location = 0) out vec4 fragColor;
 layout(std140) uniform BlurConfig {
     float Strength;
     float Mode;
+    float DitherPhase;
 };
+
+float dither() {
+    float spatial = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    return (fract(spatial + DitherPhase) - 0.5) * (0.999 / 255.0);
+}
 
 void main() {
     vec4 curr = textureLod(DiffuseSampler, texCoord, 0.0);
@@ -30,19 +36,20 @@ void main() {
     float diff = length(curr.rgb - world.rgb);
     float mask = smoothstep(0.003, 0.02, diff);
 
-    float feedback = clamp(Strength, 0.0, 0.99);
+    float feedback = clamp(Strength, 0.0, 0.9995);
 
+    float noise = dither();
     vec3 phosphor;
     if (Mode < 0.5) {
         // weighted max
-        phosphor = max(prev.rgb * feedback, curr.rgb);
+        phosphor = max(prev.rgb * feedback + noise, curr.rgb);
     } else if (Mode < 1.5) {
         // linear mix
-        phosphor = mix(curr.rgb, prev.rgb, feedback);
+        phosphor = mix(curr.rgb, prev.rgb, feedback) + noise;
     } else {
         // alpha decay
-        float a = max(0.0, min(prev.a - 0.325, prev.a * feedback * 0.95));
-        phosphor = prev.rgb * a + curr.rgb * (1.0 - a);
+        float a = feedback;
+        phosphor = prev.rgb * a + curr.rgb * (1.0 - a) + noise;
     }
 
     fragColor = vec4(mix(world.rgb, phosphor, mask), 1.0);
