@@ -6,6 +6,13 @@ object PhosphorFeedback {
     private const val TUNED_FPS = 60f
 
     @JvmStatic
+    val world: Float
+        get() = of(
+            PolyBlurConfig.phosphorMode,
+            if (PolyBlurConfig.blurType == 1) PolyBlurConfig.stillBlurStrength else PolyBlurConfig.strength
+        )
+
+    @JvmStatic
     fun of(mode: Int, strength: Float): Float {
         val perRefFrame = reference(mode, strength)
         if (perRefFrame <= 0f) return 0f
