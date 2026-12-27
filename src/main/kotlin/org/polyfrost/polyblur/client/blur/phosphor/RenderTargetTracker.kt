@@ -66,6 +66,16 @@ object RenderTargetTracker {
 
     private val logger = LogManager.getLogger(RenderTargetTracker::class.java)
 
+    // Intel UHD 620 drivers silently drop copyTextureToTexture, which leaves the blur invisible
+    private val copySupported by lazy {
+        //? if >=26.2 {
+        val vendor = RenderSystem.getDevice().deviceInfo.vendorName()
+        //?} else {
+        /*val vendor = RenderSystem.getDevice().vendor
+        *///?}
+        !vendor.contains("intel", ignoreCase = true)
+    }
+
     private var framebufferFactory: RenderTargetDescriptor? = null
     private var prevWidth = -1
     private var prevHeight = -1
@@ -197,6 +207,7 @@ object RenderTargetTracker {
             dstHeight = dstTarget.height,
             dstTextureWidth = dstTextureWidth,
             dstTextureHeight = dstTextureHeight,
+            allowCopy = copySupported,
         )
 
         if (plan == BlitPlan.SKIP) {

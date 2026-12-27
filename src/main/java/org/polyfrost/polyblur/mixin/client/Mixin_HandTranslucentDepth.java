@@ -14,6 +14,7 @@ import org.lwjgl.opengl.GL11;
 import org.polyfrost.polyblur.client.PolyBlurConfig;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -27,6 +28,7 @@ public class Mixin_HandTranslucentDepth {
     //? if =1.8.9 {
     /*@Shadow @Final private ItemRenderer renderer;
 
+    @Unique
     private static final ByteBuffer polyblur$colorMask = BufferUtils.createByteBuffer(16);
 
     @Inject(

@@ -11,7 +11,6 @@ import com.mojang.blaze3d.vertex.VertexFormat
 //? if >=26.2
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology
 
-
 object FullscreenQuad {
     val vertexBuffer: GpuBuffer by lazy {
         val storage = ByteBufferBuilder(DefaultVertexFormat.POSITION.vertexSize * 4)

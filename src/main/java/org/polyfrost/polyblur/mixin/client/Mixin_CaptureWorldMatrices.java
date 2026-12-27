@@ -17,8 +17,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 *///?}
 //? if >1.21.5 && <26.1 {
-/*import com.mojang.blaze3d.resource.CrossFrameResourcePool;
-import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
+/*import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
@@ -31,17 +30,16 @@ import org.polyfrost.polyblur.client.blur.motion.HybridWorldPass;
 import org.polyfrost.polyblur.client.blur.motion.MotionBlur;
 import org.polyfrost.polyblur.client.blur.motion.MotionBlurReproject;
 import org.polyfrost.polyblur.client.blur.motion.MotionVelocityPass;
-import org.polyfrost.polyblur.client.blur.motion.ResourcePoolHolder;
 import org.polyfrost.polyblur.client.blur.motion.WorldCamera;
 import org.polyfrost.polyblur.client.blur.phosphor.PhosphorBlur;
 import org.polyfrost.polyblur.client.blur.phosphor.WorldSnapshotTracker;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 *///?}
 //? if >=26.1 {
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.resource.CrossFrameResourcePool;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import net.minecraft.client.DeltaTracker;
@@ -55,10 +53,11 @@ import org.polyfrost.polyblur.client.blur.motion.HybridWorldPass;
 import org.polyfrost.polyblur.client.blur.motion.MotionBlur;
 import org.polyfrost.polyblur.client.blur.motion.MotionBlurReproject;
 import org.polyfrost.polyblur.client.blur.motion.MotionVelocityPass;
-import org.polyfrost.polyblur.client.blur.motion.ResourcePoolHolder;
+import org.polyfrost.polyblur.client.blur.motion.MainTargetHolder;
 import org.polyfrost.polyblur.client.blur.motion.WorldCamera;
 import org.polyfrost.polyblur.client.blur.phosphor.PhosphorBlur;
 import org.polyfrost.polyblur.client.blur.phosphor.WorldSnapshotTracker;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -179,7 +178,7 @@ public class Mixin_CaptureWorldMatrices {
     *///?}
 
     //? if >=26.1 && <26.2 {
-    
+
     /*@Inject(method = "renderLevel", at = @At("RETURN"))
     private void polyblur$captureWorldMatrices(
             GraphicsResourceAllocator allocator,
@@ -235,7 +234,8 @@ public class Mixin_CaptureWorldMatrices {
     *///?}
 
     //? if >1.21.5 && <26.1 {
-    /*private void polyblur$runMotion(Matrix4f view, Matrix4f projection, Camera camera) {
+    /*@Unique
+    private void polyblur$runMotion(Matrix4f view, Matrix4f projection, Camera camera) {
         WorldCamera.INSTANCE.capture(view, projection,
                 camera.position()
         );
@@ -248,10 +248,7 @@ public class Mixin_CaptureWorldMatrices {
 
         if (blurType == 0) {
             if (!PolyBlurConfig.INSTANCE.getBlurHand()) {
-                CrossFrameResourcePool pool = ResourcePoolHolder.INSTANCE.getPool();
-                if (pool != null) {
-                    PhosphorBlur.render(Minecraft.getInstance().getMainRenderTarget(), pool);
-                }
+                PhosphorBlur.render(Minecraft.getInstance().getMainRenderTarget());
             }
             return;
         }
@@ -260,10 +257,7 @@ public class Mixin_CaptureWorldMatrices {
             if (BlurSettings.getVelocityBuffer()) {
                 HybridWorldPass.run(Minecraft.getInstance().getMainRenderTarget());
             } else {
-                CrossFrameResourcePool pool = ResourcePoolHolder.INSTANCE.getPool();
-                if (pool != null) {
-                    MotionBlur.render(Minecraft.getInstance().getMainRenderTarget(), pool);
-                }
+                MotionBlur.render(Minecraft.getInstance().getMainRenderTarget());
                 WorldSnapshotTracker.INSTANCE.capture(Minecraft.getInstance().getMainRenderTarget());
             }
             return;
@@ -285,16 +279,14 @@ public class Mixin_CaptureWorldMatrices {
                     MotionBlurReproject.render(Minecraft.getInstance().getMainRenderTarget());
                 }
             } else {
-                CrossFrameResourcePool pool = ResourcePoolHolder.INSTANCE.getPool();
-                if (pool != null) {
-                    MotionBlur.render(Minecraft.getInstance().getMainRenderTarget(), pool);
-                }
+                MotionBlur.render(Minecraft.getInstance().getMainRenderTarget());
             }
         }
     }
     *///?}
 
     //? if >=26.1 {
+    @Unique
     private void polyblur$runMotion(CameraRenderState camera) {
         WorldCamera.INSTANCE.capture(camera.viewRotationMatrix, camera.projectionMatrix, camera.pos);
 
@@ -302,7 +294,7 @@ public class Mixin_CaptureWorldMatrices {
             return;
         }
 
-        RenderTarget mainTarget = ResourcePoolHolder.INSTANCE.getMainTarget();
+        RenderTarget mainTarget = MainTargetHolder.INSTANCE.getMainTarget();
         if (mainTarget == null) {
             return;
         }
@@ -311,10 +303,7 @@ public class Mixin_CaptureWorldMatrices {
 
         if (blurType == 0) {
             if (!PolyBlurConfig.INSTANCE.getBlurHand()) {
-                CrossFrameResourcePool pool = ResourcePoolHolder.INSTANCE.getPool();
-                if (pool != null) {
-                    PhosphorBlur.render(mainTarget, pool);
-                }
+                PhosphorBlur.render(mainTarget);
             }
             return;
         }
@@ -323,10 +312,7 @@ public class Mixin_CaptureWorldMatrices {
             if (BlurSettings.getVelocityBuffer()) {
                 HybridWorldPass.run(mainTarget);
             } else {
-                CrossFrameResourcePool pool = ResourcePoolHolder.INSTANCE.getPool();
-                if (pool != null) {
-                    MotionBlur.render(mainTarget, pool);
-                }
+                MotionBlur.render(mainTarget);
                 WorldSnapshotTracker.INSTANCE.capture(mainTarget);
             }
             return;
@@ -348,10 +334,7 @@ public class Mixin_CaptureWorldMatrices {
                     MotionBlurReproject.render(mainTarget);
                 }
             } else {
-                CrossFrameResourcePool pool = ResourcePoolHolder.INSTANCE.getPool();
-                if (pool != null) {
-                    MotionBlur.render(mainTarget, pool);
-                }
+                MotionBlur.render(mainTarget);
             }
         }
     }
