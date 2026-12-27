@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Improved blur performance on Minecraft 1.8.9 and 1.21.1, and while the camera is still on newer versions
+- Improved blur performance on Minecraft 1.8.9 and 1.21.1
 - Updated to OneConfig 1.12.1
 
 ### Fixed
