@@ -12,10 +12,10 @@ import org.polyfrost.polyblur.client.blur.PhosphorFeedback
 import java.io.IOException
 //? if =1.8.9 {
 /*import com.mojang.renderpearl.backend.opengl.GlStateManager
+import net.minecraft.client.render.Effect
 import net.minecraft.client.render.platform.GLX
 import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL14
-import org.lwjgl.opengl.GL20
 *///?}
 
 //? if =1.8.9 {
@@ -23,10 +23,17 @@ import org.lwjgl.opengl.GL20
     private val logger = LogManager.getLogger(PhosphorBlur::class.java)
     private var previous: RenderTarget? = null
     private var lastFrame = -1L
-    private var program = -1
-    private var feedbackUniform = -1
-    private var modeUniform = -1
-    private var phaseUniform = -1
+    private val effect by lazy {
+        try {
+            Effect(Minecraft.getInstance().resourceManager, "phosphor_motion_blur")
+        } catch (e: IOException) {
+            logger.error("Could not load motion blur", e)
+            null
+        } catch (e: JsonSyntaxException) {
+            logger.error("Could not parse motion blur", e)
+            null
+        }
+    }
 
     @JvmStatic
     val phosphorMode: Int
@@ -57,14 +64,17 @@ import org.lwjgl.opengl.GL20
 
     // also runs on restart frames with no feedback, so main always ends up with alpha 1 like the post chain left it
     private fun blendPrevious(prev: RenderTarget, feedback: Float) {
-        if (!ensureProgram()) return
+        val effect = effect ?: return
         for (unit in MAX_SAMPLER_UNIT downTo 1) {
             GlStateManager.activeTexture(GLX.GL_TEXTURE0 + unit)
             GlStateManager.disableTexture()
         }
-        GlStateManager.activeTexture(GLX.GL_TEXTURE0)
-        GlStateManager.enableTexture()
-        GlStateManager.bindTexture(prev.colorTextureId)
+        effect.setSampler("PrevSampler", prev)
+        effect.safeGetUniform("InSize").set(prev.width.toFloat(), prev.height.toFloat())
+        effect.safeGetUniform("BlendFactor").set(feedback)
+        effect.safeGetUniform("Mode").set(phosphorMode.toFloat())
+        effect.safeGetUniform("DitherPhase").set(FrameClock.ditherPhase)
+        effect.apply()
         GlStateManager.colorMask(true, true, true, true)
         GlStateManager.disableDepthTest()
         GlStateManager.depthMask(false)
@@ -78,19 +88,16 @@ import org.lwjgl.opengl.GL20
                 GL14.GL_CONSTANT_ALPHA, GL14.GL_ONE_MINUS_CONSTANT_ALPHA, GL11.GL_ONE, GL11.GL_ZERO
             )
         }
-        GL20.glUseProgram(program)
-        GL20.glUniform1f(feedbackUniform, feedback)
-        GL20.glUniform1f(modeUniform, if (phosphorMode == 0) 0f else 1f)
-        GL20.glUniform1f(phaseUniform, FrameClock.ditherPhase)
 
         GL11.glBegin(GL11.GL_QUADS)
-        GL11.glTexCoord2f(0f, 0f); GL11.glVertex2f(-1f, -1f)
-        GL11.glTexCoord2f(1f, 0f); GL11.glVertex2f(1f, -1f)
-        GL11.glTexCoord2f(1f, 1f); GL11.glVertex2f(1f, 1f)
-        GL11.glTexCoord2f(0f, 1f); GL11.glVertex2f(-1f, 1f)
+        GL11.glVertex2f(-1f, -1f)
+        GL11.glVertex2f(1f, -1f)
+        GL11.glVertex2f(1f, 1f)
+        GL11.glVertex2f(-1f, 1f)
         GL11.glEnd()
 
-        GL20.glUseProgram(0)
+        effect.clear()
+        GlStateManager.enableTexture()
         GL14.glBlendEquation(GL14.GL_FUNC_ADD)
         GlStateManager.blendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO)
         GlStateManager.color4f(1f, 1f, 1f, 1f)
@@ -100,73 +107,6 @@ import org.lwjgl.opengl.GL20
         GlStateManager.enableDepthTest()
         GlStateManager.colorMask(true, true, true, true)
     }
-
-    private fun ensureProgram(): Boolean {
-        if (program != -1) return program != 0
-        program = 0
-        val vertex = compile(GL20.GL_VERTEX_SHADER, VERTEX_SOURCE) ?: return false
-        val fragment = compile(GL20.GL_FRAGMENT_SHADER, FRAGMENT_SOURCE) ?: return false.also { GL20.glDeleteShader(vertex) }
-        val linked = GL20.glCreateProgram()
-        GL20.glAttachShader(linked, vertex)
-        GL20.glAttachShader(linked, fragment)
-        GL20.glLinkProgram(linked)
-        GL20.glDeleteShader(vertex)
-        GL20.glDeleteShader(fragment)
-        if (GL20.glGetProgrami(linked, GL20.GL_LINK_STATUS) == GL11.GL_FALSE) {
-            logger.error("Could not link phosphor blur: {}", GL20.glGetProgramInfoLog(linked, 4096))
-            GL20.glDeleteProgram(linked)
-            return false
-        }
-        GL20.glUseProgram(linked)
-        GL20.glUniform1i(GL20.glGetUniformLocation(linked, "Prev"), 0)
-        GL20.glUseProgram(0)
-        feedbackUniform = GL20.glGetUniformLocation(linked, "Feedback")
-        modeUniform = GL20.glGetUniformLocation(linked, "Mode")
-        phaseUniform = GL20.glGetUniformLocation(linked, "DitherPhase")
-        program = linked
-        return true
-    }
-
-    private fun compile(type: Int, source: String): Int? {
-        val shader = GL20.glCreateShader(type)
-        GL20.glShaderSource(shader, source)
-        GL20.glCompileShader(shader)
-        if (GL20.glGetShaderi(shader, GL20.GL_COMPILE_STATUS) == GL11.GL_FALSE) {
-            logger.error("Could not compile phosphor blur: {}", GL20.glGetShaderInfoLog(shader, 4096))
-            GL20.glDeleteShader(shader)
-            return null
-        }
-        return shader
-    }
-
-    private const val VERTEX_SOURCE = """
-        #version 120
-        varying vec2 uv;
-        void main() {
-            gl_Position = gl_Vertex;
-            uv = gl_MultiTexCoord0.xy;
-        }
-    """
-
-    private const val FRAGMENT_SOURCE = """
-        #version 120
-        uniform sampler2D Prev;
-        uniform float Feedback;
-        uniform float Mode;
-        uniform float DitherPhase;
-        varying vec2 uv;
-        void main() {
-            vec3 prev = texture2D(Prev, uv).rgb;
-            float spatial = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-            float noise = (fract(spatial + DitherPhase) - 0.5) * (0.999 / 255.0);
-            if (Mode < 0.5) {
-                gl_FragColor = vec4(prev * Feedback + noise, 1.0);
-            } else {
-                float offset = Feedback > 0.5 ? noise / Feedback : 0.0;
-                gl_FragColor = vec4(prev + offset, 1.0);
-            }
-        }
-    """
 }
 *///?} else {
 object PhosphorBlur {
