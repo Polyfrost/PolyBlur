@@ -13,6 +13,7 @@ import org.lwjgl.opengl.GL13
 *///?}
 //? if =1.21.1 {
 /*import com.google.gson.JsonSyntaxException
+import com.mojang.blaze3d.shaders.Program
 import net.minecraft.client.renderer.EffectInstance
 import org.apache.logging.log4j.LogManager
 import java.io.IOException
@@ -62,9 +63,17 @@ object LegacyPassState {
         private val logger = LogManager.getLogger(LegacyProgram::class.java)
         private val cache = HashMap<String, LegacyProgram?>()
 
+        @JvmStatic
+        fun free() {
+            cache.values.forEach { it?.effect?.close() }
+            cache.clear()
+        }
+
         fun get(name: String): LegacyProgram? {
             if (cache.containsKey(name)) return cache[name]
 
+            // vanilla keeps the shader cached when a program fails to load, even after a reload
+            Program.Type.FRAGMENT.programs.keys.removeAll(setOf(name, "polyblur_$name"))
             val program = try {
                 LegacyProgram(EffectInstance(Minecraft.getInstance().resourceManager, "polyblur_$name"))
             } catch (e: IOException) {
@@ -83,11 +92,13 @@ object LegacyPassState {
 *///?}
 
 //? if =1.8.9 {
-/*import com.mojang.blaze3d.pipeline.RenderTarget
+/*import com.google.gson.JsonSyntaxException
+import com.mojang.blaze3d.pipeline.RenderTarget
 import com.mojang.renderpearl.backend.opengl.GlStateManager
 import net.minecraft.client.Minecraft
 import net.minecraft.client.render.PostPass
 import net.minecraft.client.render.platform.GLX
+import net.minecraft.client.render.shaders.Program
 import org.apache.logging.log4j.LogManager
 import org.lwjgl.opengl.GL11
 import org.lwjgl.util.vector.Matrix4f
@@ -112,13 +123,20 @@ object LegacyPasses {
     private val logger = LogManager.getLogger(LegacyPasses::class.java)
     private const val MAX_SAMPLER_UNIT = 2
 
-    fun create(program: String, input: RenderTarget, output: RenderTarget): PostPass? = try {
-        PostPass(Minecraft.getInstance().resourceManager, program, input, output).also {
-            it.setOrthoMatrix(ortho(output.width, output.height))
+    fun create(program: String, input: RenderTarget, output: RenderTarget): PostPass? {
+        // vanilla keeps the shader cached when a pass fails to load, even after a reload
+        Program.Type.FRAGMENT.programs.remove(program)
+        return try {
+            PostPass(Minecraft.getInstance().resourceManager, program, input, output).also {
+                it.setOrthoMatrix(ortho(output.width, output.height))
+            }
+        } catch (e: IOException) {
+            logger.error("Could not load shader {}", program, e)
+            null
+        } catch (e: JsonSyntaxException) {
+            logger.error("Could not parse shader {}", program, e)
+            null
         }
-    } catch (e: IOException) {
-        logger.error("Could not load shader {}", program, e)
-        null
     }
 
     fun run(pass: PostPass) {

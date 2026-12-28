@@ -8,6 +8,7 @@ import org.polyfrost.polyblur.client.blur.phosphor.LegacyWorldTarget
 
 object MotionBlur {
     private var pass: PostPass? = null
+    private var loadFailed = false
 
     @JvmStatic
     fun render(renderTarget: RenderTarget) {
@@ -25,10 +26,19 @@ object MotionBlur {
         LegacyPasses.restore(renderTarget)
     }
 
+    @JvmStatic
+    fun free() {
+        pass?.close()
+        pass = null
+        loadFailed = false
+    }
+
     private fun getPass(renderTarget: RenderTarget, output: RenderTarget): PostPass? {
+        if (loadFailed) return null
         pass?.let { if (it.inTarget === renderTarget && it.outTarget === output) return it }
         pass?.close()
         pass = LegacyPasses.create("unity_motion_blur", renderTarget, output)
+        loadFailed = pass == null
         return pass
     }
 }
