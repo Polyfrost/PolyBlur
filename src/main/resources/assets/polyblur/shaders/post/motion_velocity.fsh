@@ -46,6 +46,9 @@ void main() {
     vec2 vel = (texCoord - prevUV) * TimeScale;
     vec2 enc = clamp(vel / MaxVel, -1.0, 1.0) * 0.5 + 0.5;
 
-    vec2 hist = textureLod(HistorySampler, texCoord, 0.0).rg;
-    fragColor = vec4(mix(hist, enc, Alpha), 0.0, 1.0);
+    // ba holds what rg rounds away, or small steps at high fps would never reach the history
+    vec4 h = textureLod(HistorySampler, texCoord, 0.0);
+    vec2 v = mix(h.rg + (h.ba - 0.5) / 255.0, enc, Alpha) * 255.0;
+    vec2 hi = round(v);
+    fragColor = vec4(hi / 255.0, v - hi + 0.5);
 }
