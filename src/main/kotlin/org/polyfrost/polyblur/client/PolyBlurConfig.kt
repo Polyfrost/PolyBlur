@@ -71,10 +71,10 @@ object PolyBlurConfig : KtConfig(
         hideIf(::phosphorMode) { blurType != 0 && blurType != 2 }
         hideIf(::accumulationFrames) { blurType != 3 }
         hideIf(::motionBlurSamples) { blurType == 3 }
-        //? if >1.8.9
-        //hideIf(::velocityBuffer) { blurType == 3 }
-        //? if >1.8.9
-        //hideIf(::translationParallax) { blurType == 3 }
+        //? if >1.8.9 {
+        hideIf(::velocityBuffer) { blurType == 3 }
+        hideIf(::translationParallax) { blurType == 3 }
+        //?}
         hideIf(::blurHand) { blurType == 2 }
         hideIf(::handBlurStrength) { blurType != 2 }
         //? if =1.8.9 {
