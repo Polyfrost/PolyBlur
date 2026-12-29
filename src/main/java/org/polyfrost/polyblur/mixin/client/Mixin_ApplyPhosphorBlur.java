@@ -58,10 +58,10 @@ public class Mixin_ApplyPhosphorBlur {
     /*//~ if =1.8.9 '"reloadShaders"' -> '"reload"'
     @Inject(method = "reloadShaders", at = @At("HEAD"))
     private void polyblur$dropOutdatedShaders(CallbackInfo ci) {
-        //? if =1.8.9 {
-        /^MotionBlur.free();
-        ^///?} else {
-        /^LegacyProgram.free();
+        MotionBlur.free();
+        //? if =1.21.1 {
+        /^PhosphorBlur.free();
+        LegacyProgram.free();
         VelocityTarget.free();
         ^///?}
     }

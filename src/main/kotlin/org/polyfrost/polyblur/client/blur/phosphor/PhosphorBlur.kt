@@ -3,7 +3,6 @@ package org.polyfrost.polyblur.client.blur.phosphor
 //? if =1.21.1 || =1.8.9 {
 /*import com.mojang.blaze3d.pipeline.RenderTarget
 import org.polyfrost.polyblur.client.PolyBlurConfig
-import org.polyfrost.polyblur.client.blur.FrameClock
 import org.polyfrost.polyblur.client.blur.PhosphorFeedback
 //? if =1.8.9 {
 /*import com.mojang.renderpearl.backend.opengl.GlStateManager
@@ -11,9 +10,14 @@ import net.minecraft.client.render.platform.GLX
 import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL13
 import org.lwjgl.opengl.GL14
+import org.polyfrost.polyblur.client.blur.FrameClock
 *///?} else {
-import com.mojang.blaze3d.pipeline.TextureTarget
+import com.google.gson.JsonSyntaxException
+import com.mojang.blaze3d.shaders.Program
 import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.PostChain
+import org.apache.logging.log4j.LogManager
+import java.io.IOException
 //?}
 
 //? if =1.8.9 {
@@ -128,10 +132,13 @@ import net.minecraft.client.Minecraft
 }
 *///?} else {
 object PhosphorBlur {
-    private var historyA: TextureTarget? = null
-    private var historyB: TextureTarget? = null
-    private var lastFrame = -1L
-    private var writeA = false
+    private val logger = LogManager.getLogger(PhosphorBlur::class.java)
+    private val shaderLocation = location("minecraft", "shaders/post/phosphor_motion_blur.json")
+
+    private var postChain: PostChain? = null
+    private var loadFailed = false
+    private var prevWidth = -1
+    private var prevHeight = -1
 
     @JvmStatic
     val phosphorMode: Int
@@ -143,33 +150,47 @@ object PhosphorBlur {
 
     @JvmStatic
     fun render(renderTarget: RenderTarget) {
-        val program = LegacyProgram.get("phosphor_motion_blur") ?: return
-        val resized = historyA.let { it == null || it.width != renderTarget.width || it.height != renderTarget.height }
-        if (resized) {
-            historyA?.destroyBuffers()
-            historyB?.destroyBuffers()
-            historyA = TextureTarget(renderTarget.width, renderTarget.height, false, Minecraft.ON_OSX)
-            historyB = TextureTarget(renderTarget.width, renderTarget.height, false, Minecraft.ON_OSX)
+        val shader = getPostChain(renderTarget) ?: return
+        shader.setUniform("BlendFactor", currentStrength)
+        shader.setUniform("Mode", phosphorMode.toFloat())
+        shader.process(0f)
+    }
+
+    @JvmStatic
+    fun free() {
+        postChain?.close()
+        postChain = null
+        loadFailed = false
+    }
+
+    private fun getPostChain(renderTarget: RenderTarget): PostChain? {
+        if (loadFailed) return null
+        if (postChain != null && renderTarget.viewWidth == prevWidth && renderTarget.viewHeight == prevHeight) {
+            return postChain
         }
-        val continuous = !resized && FrameClock.frame - lastFrame in 0..1
-        lastFrame = FrameClock.frame
 
-        val output = (if (writeA) historyA else historyB) ?: return
-        val previous = (if (writeA) historyB else historyA) ?: return
-        writeA = !writeA
+        postChain?.close()
+        postChain = null
 
-        program.sampler("DiffuseSampler", renderTarget.colorTextureId)
-        program.sampler("PrevSampler", previous.colorTextureId)
-        program.uniform("BlendFactor").set(if (continuous) currentStrength else 0f)
-        program.uniform("Mode").set(phosphorMode.toFloat())
-
-        LegacyPassState.begin()
-        output.bindWrite(true)
-        program.apply()
-        LegacyQuad.draw()
-        program.clear()
-        LegacyBlit.blit(output, renderTarget)
-        LegacyPassState.end(renderTarget)
+        // vanilla keeps the shader cached when a chain fails to load, even after a reload
+        Program.Type.FRAGMENT.programs.remove("phosphor_motion_blur")
+        return try {
+            val minecraft = Minecraft.getInstance()
+            PostChain(minecraft.textureManager, minecraft.resourceManager, renderTarget, shaderLocation).also {
+                it.resize(renderTarget.viewWidth, renderTarget.viewHeight)
+                postChain = it
+                prevWidth = renderTarget.viewWidth
+                prevHeight = renderTarget.viewHeight
+            }
+        } catch (e: IOException) {
+            logger.error("Could not load motion blur", e)
+            loadFailed = true
+            null
+        } catch (e: JsonSyntaxException) {
+            logger.error("Could not parse motion blur", e)
+            loadFailed = true
+            null
+        }
     }
 }
 //?}

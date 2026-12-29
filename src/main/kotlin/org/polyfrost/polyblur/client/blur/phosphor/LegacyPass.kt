@@ -13,7 +13,6 @@ import org.lwjgl.opengl.GL13
 *///?}
 //? if =1.21.1 {
 /*import com.google.gson.JsonSyntaxException
-import com.mojang.blaze3d.shaders.Program
 import net.minecraft.client.renderer.EffectInstance
 import org.apache.logging.log4j.LogManager
 import java.io.IOException
@@ -72,8 +71,6 @@ object LegacyPassState {
         fun get(name: String): LegacyProgram? {
             if (cache.containsKey(name)) return cache[name]
 
-            // vanilla keeps the shader cached when a program fails to load, even after a reload
-            Program.Type.FRAGMENT.programs.keys.removeAll(setOf(name, "polyblur_$name"))
             val program = try {
                 LegacyProgram(EffectInstance(Minecraft.getInstance().resourceManager, "polyblur_$name"))
             } catch (e: IOException) {
