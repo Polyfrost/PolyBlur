@@ -195,10 +195,14 @@ object HybridHandPhosphor {
     }
 
     @JvmStatic
+    fun reload() {
+        free()
+        loadFailed = false
+    }
+
     fun free() {
         postChain?.close()
         postChain = null
-        loadFailed = false
     }
 
     private fun getPostChain(renderTarget: RenderTarget): PostChain? {

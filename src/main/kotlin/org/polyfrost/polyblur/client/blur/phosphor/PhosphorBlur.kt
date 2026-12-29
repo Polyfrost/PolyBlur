@@ -52,7 +52,6 @@ import org.polyfrost.polyblur.client.blur.FrameClock
         GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, width, height)
     }
 
-    @JvmStatic
     fun free() {
         previous?.destroyBuffers()
         previous = null
@@ -155,10 +154,14 @@ object PhosphorBlur {
     }
 
     @JvmStatic
+    fun reload() {
+        free()
+        loadFailed = false
+    }
+
     fun free() {
         postChain?.close()
         postChain = null
-        loadFailed = false
     }
 
     private fun getPostChain(renderTarget: RenderTarget): PostChain? {
