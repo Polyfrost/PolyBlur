@@ -112,7 +112,7 @@ public class Mixin_CaptureWorldMatrices {
         }
     }
 
-    @Inject(method = "renderItemInHand(FI)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/GlStateManager;popMatrix()V", shift = At.Shift.AFTER))
+    @Inject(method = "renderItemInHand(FI)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;disableLightMap()V", shift = At.Shift.AFTER))
     private void polyblur$renderHybridHandBlur(float tickDelta, int anaglyphRenderPass, CallbackInfo ci) {
         if (PolyBlurConfig.INSTANCE.isEnabled() && GLX.usePostProcess && PolyBlurConfig.INSTANCE.getBlurType() == 2) {
             HybridHandPhosphor.render(Minecraft.getInstance().getMainRenderTarget());
