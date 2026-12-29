@@ -11,6 +11,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 //? if =1.8.9
 //import net.minecraft.client.render.platform.GLX;
 import org.polyfrost.polyblur.client.PolyBlurConfig;
+import org.polyfrost.polyblur.client.blur.BlurTargets;
 import org.polyfrost.polyblur.client.blur.FrameClock;
 //? if >1.21.5
 import org.polyfrost.polyblur.client.blur.BlurPrewarm;
@@ -52,17 +53,19 @@ public class Mixin_ApplyPhosphorBlur {
     /*private void polyblur$tickFrameClock(float tickDelta, long startTime, CallbackInfo ci) {
     *///?}
         FrameClock.tick();
+        boolean active = PolyBlurConfig.INSTANCE.isEnabled() && this.minecraft.level != null;
+        BlurTargets.onBlurType(active ? PolyBlurConfig.INSTANCE.getBlurType() : BlurTargets.NONE);
     }
 
     //? if <=1.21.1 {
     /*//~ if =1.8.9 '"reloadShaders"' -> '"reload"'
     @Inject(method = "reloadShaders", at = @At("HEAD"))
     private void polyblur$dropOutdatedShaders(CallbackInfo ci) {
-        MotionBlur.free();
+        MotionBlur.reload();
         //? if =1.8.9 {
-        /^HybridHandPhosphor.free();
+        /^HybridHandPhosphor.reload();
         ^///?} else {
-        /^PhosphorBlur.free();
+        /^PhosphorBlur.reload();
         LegacyProgram.free();
         VelocityTarget.free();
         ^///?}
