@@ -13,6 +13,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import org.polyfrost.polyblur.client.PolyBlurConfig;
 import org.polyfrost.polyblur.client.blur.BlurTargets;
 import org.polyfrost.polyblur.client.blur.FrameClock;
+import org.polyfrost.polyblur.client.blur.accumulation.AccumulationBlur;
 //? if >1.21.5
 import org.polyfrost.polyblur.client.blur.BlurPrewarm;
 import org.polyfrost.polyblur.client.blur.BlurSettings;
@@ -122,7 +123,8 @@ public class Mixin_ApplyPhosphorBlur {
         if (PolyBlurConfig.INSTANCE.getBlurType() == 2) {
             HybridHandPhosphor.render(target);
         } else if (PolyBlurConfig.INSTANCE.getBlurHand()) {
-            if (useMotion) MotionBlur.render(target);
+            if (PolyBlurConfig.INSTANCE.getBlurType() == 3) AccumulationBlur.render(target);
+            else if (useMotion) MotionBlur.render(target);
             else PhosphorBlur.render(target);
         }
         *///?} elif =1.21.1 {
@@ -130,7 +132,11 @@ public class Mixin_ApplyPhosphorBlur {
         // hybrid falls back to phosphor over the whole frame here, so it always covers the hand
         boolean blurHand = PolyBlurConfig.INSTANCE.getBlurType() == 2 || PolyBlurConfig.INSTANCE.getBlurHand();
         if (!useMotion) {
-            if (blurHand) PhosphorBlur.render(target);
+            if (PolyBlurConfig.INSTANCE.getBlurType() == 3) {
+                if (blurHand) AccumulationBlur.render(target);
+            } else if (blurHand) {
+                PhosphorBlur.render(target);
+            }
         } else if (BlurSettings.getVelocityBuffer()) {
             if (blurHand && !WorldCamera.INSTANCE.getVelocitySettled()) MotionBlurReproject.render(target);
         } else if (blurHand) {
@@ -178,6 +184,10 @@ public class Mixin_ApplyPhosphorBlur {
         }
         if (blurType == 2) {
             HybridHandPhosphor.render(target);
+            return;
+        }
+        if (blurType == 3) {
+            if (PolyBlurConfig.INSTANCE.getBlurHand()) AccumulationBlur.render(target);
             return;
         }
         if (blurType != 1) return;

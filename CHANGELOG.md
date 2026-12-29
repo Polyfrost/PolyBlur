@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added an Accumulation blur type that averages recent frames and clears when the camera settles (#29)
+
 ### Changed
 
 - Reduced video memory usage while blur is off or after changing the blur type

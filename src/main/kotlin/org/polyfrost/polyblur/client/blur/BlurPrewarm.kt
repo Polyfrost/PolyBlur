@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem
 import com.mojang.blaze3d.pipeline.RenderPipeline
 import net.minecraft.client.Minecraft
 import org.apache.logging.log4j.LogManager
+import org.polyfrost.polyblur.client.blur.accumulation.AccumulationBlur
 import org.polyfrost.polyblur.client.blur.motion.MotionBlurReproject
 import org.polyfrost.polyblur.client.blur.motion.MotionVelocityPass
 import org.polyfrost.polyblur.client.blur.phosphor.HybridHandPhosphor
@@ -33,6 +34,7 @@ object BlurPrewarm {
             "motion reproject" to MotionBlurReproject.prewarm(),
             "hybrid hand" to HybridHandPhosphor.prewarm(),
             "phosphor" to PhosphorBlur.prewarm(),
+            "accumulation" to AccumulationBlur.prewarm(),
             "blit" to RenderTargetTracker.prewarm(),
         ).filterNot { it.second }.map { it.first }
 
