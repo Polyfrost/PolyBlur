@@ -1,7 +1,8 @@
 package org.polyfrost.polyblur.client.blur
 
 //? if <=1.21.1 {
-/*import org.polyfrost.polyblur.client.blur.motion.MotionBlur
+/*import net.minecraft.client.Minecraft
+import org.polyfrost.polyblur.client.blur.motion.MotionBlur
 import org.polyfrost.polyblur.client.blur.phosphor.PhosphorBlur
 *///?}
 //? if =1.8.9
@@ -44,5 +45,8 @@ object BlurTargets {
         RenderTargetTracker.free()
         WorldSnapshotTracker.free()
         //?}
+        // freeing a target unbinds the main one, and vanilla does not bind it again before rendering
+        //? if <=1.21.1
+        //Minecraft.getInstance().mainRenderTarget.bindWrite(true)
     }
 }

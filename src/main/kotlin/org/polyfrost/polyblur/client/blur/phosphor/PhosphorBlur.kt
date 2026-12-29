@@ -132,6 +132,7 @@ object PhosphorBlur {
 
     private var postChain: PostChain? = null
     private var loadFailed = false
+    private var bootstrap = false
     private var prevWidth = -1
     private var prevHeight = -1
 
@@ -146,7 +147,9 @@ object PhosphorBlur {
     @JvmStatic
     fun render(renderTarget: RenderTarget) {
         val shader = getPostChain(renderTarget) ?: return
-        shader.setUniform("BlendFactor", currentStrength)
+        // a new chain has no previous frame yet, and blending with black would darken the screen
+        shader.setUniform("BlendFactor", if (bootstrap) 0f else currentStrength)
+        bootstrap = false
         shader.setUniform("Mode", phosphorMode.toFloat())
         shader.process(0f)
     }
@@ -174,6 +177,7 @@ object PhosphorBlur {
             PostChain(minecraft.textureManager, minecraft.resourceManager, renderTarget, shaderLocation).also {
                 it.resize(renderTarget.viewWidth, renderTarget.viewHeight)
                 postChain = it
+                bootstrap = true
                 prevWidth = renderTarget.viewWidth
                 prevHeight = renderTarget.viewHeight
             }
