@@ -10,6 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.opengl.GL11;
 import org.polyfrost.polyblur.client.PolyBlurConfig;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -26,9 +27,10 @@ public class Mixin_HandTranslucentDepth {
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/GlStateManager;depthMask(Z)V", ordinal = 0, shift = At.Shift.AFTER)
     )
     private void polyblur$writeTranslucentHandDepth(LivingEntity entity, ItemStack stack, ModelTransformations.Type type, CallbackInfo ci) {
-        if (type == ModelTransformations.Type.FIRST_PERSON && GLX.usePostProcess && PolyBlurConfig.INSTANCE.isEnabled() && PolyBlurConfig.INSTANCE.getBlurType() == 2) {
+        if (polyblur$writesDepth(stack, type)) {
             GlStateManager.depthMask(true);
             GlStateManager.depthFunc(GL11.GL_ALWAYS);
+            GL11.glDepthRange(0.95, 1.0);
         }
     }
 
@@ -37,7 +39,16 @@ public class Mixin_HandTranslucentDepth {
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/GlStateManager;depthMask(Z)V", ordinal = 1)
     )
     private void polyblur$restoreDepthFunc(LivingEntity entity, ItemStack stack, ModelTransformations.Type type, CallbackInfo ci) {
-        GlStateManager.depthFunc(GL11.GL_LEQUAL);
+        if (polyblur$writesDepth(stack, type)) {
+            GlStateManager.depthFunc(GL11.GL_LEQUAL);
+            GL11.glDepthRange(0.0, 1.0);
+        }
+    }
+
+    @Unique
+    private static boolean polyblur$writesDepth(ItemStack stack, ModelTransformations.Type type) {
+        return type == ModelTransformations.Type.FIRST_PERSON && !stack.hasEnchantmentGlint()
+                && GLX.usePostProcess && PolyBlurConfig.INSTANCE.isEnabled() && PolyBlurConfig.INSTANCE.getBlurType() == 2;
     }
     *///?}
 }
