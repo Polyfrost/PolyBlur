@@ -52,6 +52,12 @@ import org.polyfrost.polyblur.client.blur.FrameClock
         GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, width, height)
     }
 
+    @JvmStatic
+    fun free() {
+        previous?.destroyBuffers()
+        previous = null
+    }
+
     // also runs on restart frames with no feedback, so main always ends up with alpha 1 like the post chain left it
     private fun blendPrevious(prev: RenderTarget, feedback: Float) {
         for (unit in MAX_SAMPLER_UNIT downTo 1) {

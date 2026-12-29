@@ -4,8 +4,13 @@ package org.polyfrost.polyblur.client.blur.motion
 import com.mojang.blaze3d.pipeline.RenderTarget
 import com.mojang.blaze3d.pipeline.TextureTarget
 
-//? if >=26.2
+//? if >1.21.5
+import com.mojang.blaze3d.systems.RenderSystem
+
+//? if >=26.2 {
 import com.mojang.renderpearl.api.GpuFormat
+import org.joml.Vector4f
+//?}
 
 //? if <1.21.5
 //import org.lwjgl.opengl.GL11
@@ -34,13 +39,19 @@ object VelocityTarget {
             *///?} else {
             /*TextureTarget(width, height, false, Minecraft.ON_OSX)
             *///?}
+        // zero velocity encodes to the middle of the range, so the history buffer must not start black
         //? if <1.21.5 {
         /*target.setFilterMode(GL11.GL_LINEAR)
-        // zero velocity encodes to the middle of the range, so the history buffer must not start black
         target.setClearColor(0.5f, 0.5f, 0f, 1f)
         *///?}
         //? if =1.21.1
         //target.clear(Minecraft.ON_OSX)
+        //? if >1.21.5 {
+        // render targets are always allocated with a color attachment
+        val texture = checkNotNull(target.getColorTexture())
+        //~ if >=26.2 '0xFF808000.toInt()' -> 'Vector4f(0.5f, 0.5f, 0f, 1f)'
+        RenderSystem.getDevice().createCommandEncoder().clearColorTexture(texture, Vector4f(0.5f, 0.5f, 0f, 1f))
+        //?}
         return target
     }
 
@@ -64,15 +75,13 @@ object VelocityTarget {
         return if (parity) a else b
     }
 
-    //? if =1.21.1 {
-    /*@JvmStatic
+    @JvmStatic
     fun free() {
         targetA?.destroyBuffers()
         targetB?.destroyBuffers()
         targetA = null
         targetB = null
     }
-    *///?}
 
     val current: RenderTarget? get() = if (parity) targetA else targetB
 

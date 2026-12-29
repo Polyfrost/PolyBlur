@@ -141,7 +141,7 @@ object RenderTargetTracker {
         bootstrap = true
     }
 
-    private fun free() {
+    fun free() {
         targetA?.let { framebufferFactory?.free(it) }
         targetB?.let { framebufferFactory?.free(it) }
         targetA = null
