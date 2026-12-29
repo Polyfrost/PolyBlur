@@ -15,7 +15,7 @@ object MotionBlur {
         MotionVelocity.update(renderTarget.viewWidth, renderTarget.viewHeight)
         if (MotionVelocity.still) return
         val output = LegacyWorldTarget.ensure(renderTarget.width, renderTarget.height)
-        val pass = getPass(renderTarget, output) ?: return
+        val pass = getPass(renderTarget, output) ?: return renderTarget.bindWrite(true)
         val effect = pass.effect
         effect.getUniform("VelocityX")?.set(MotionVelocity.velX)
         effect.getUniform("VelocityY")?.set(MotionVelocity.velY)
