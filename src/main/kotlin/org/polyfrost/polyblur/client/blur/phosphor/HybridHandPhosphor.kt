@@ -191,7 +191,10 @@ object HybridHandPhosphor {
         lastFrame = FrameClock.frame
         shader.setUniform("BlendFactor", if (bootstrap) 0f else handStrength)
         shader.setUniform("Mode", PhosphorBlur.phosphorMode.toFloat())
+        val useDepth = renderTarget.useDepth
+        renderTarget.useDepth = false
         shader.processLegacy(1..3)
+        renderTarget.useDepth = useDepth
     }
 
     @JvmStatic

@@ -119,9 +119,7 @@ public class Mixin_ApplyPhosphorBlur {
         //? if =1.8.9 {
         /*if (!GLX.usePostProcess) return;
         RenderTarget target = this.minecraft.getMainRenderTarget();
-        if (PolyBlurConfig.INSTANCE.getBlurType() == 2) {
-            HybridHandPhosphor.render(target);
-        } else if (PolyBlurConfig.INSTANCE.getBlurHand()) {
+        if (PolyBlurConfig.INSTANCE.getBlurType() != 2 && PolyBlurConfig.INSTANCE.getBlurHand()) {
             if (useMotion) MotionBlur.render(target);
             else PhosphorBlur.render(target);
         }

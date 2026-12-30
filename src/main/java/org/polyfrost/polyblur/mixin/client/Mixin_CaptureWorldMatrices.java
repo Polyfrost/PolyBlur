@@ -112,6 +112,13 @@ public class Mixin_CaptureWorldMatrices {
             PhosphorBlur.render(target);
         }
     }
+
+    @Inject(method = "renderItemInHand(FI)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;disableLightMap()V", shift = At.Shift.AFTER))
+    private void polyblur$applyHybridHandBlur(float tickDelta, int anaglyphRenderPass, CallbackInfo ci) {
+        if (PolyBlurConfig.INSTANCE.isEnabled() && GLX.usePostProcess && PolyBlurConfig.INSTANCE.getBlurType() == 2) {
+            HybridHandPhosphor.render(Minecraft.getInstance().getMainRenderTarget());
+        }
+    }
     *///?}
 
     //? if =1.21.1 {
