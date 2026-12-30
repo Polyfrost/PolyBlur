@@ -176,10 +176,6 @@ public class Mixin_ApplyPhosphorBlur {
             }
             return;
         }
-        if (blurType == 2) {
-            HybridHandPhosphor.render(target);
-            return;
-        }
         if (blurType != 1) return;
         if (!PolyBlurConfig.INSTANCE.getBlurHand()) return;
         if (BlurSettings.getVelocityBuffer()) {
@@ -189,6 +185,46 @@ public class Mixin_ApplyPhosphorBlur {
         } else {
             MotionBlur.render(target);
         }
+    }
+
+    @Inject(
+            //? if >=26.3 {
+            method = "render3dHud",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V",
+                    shift = At.Shift.AFTER
+            )
+            //?} elif >=26.1 {
+            /*method = "renderLevel",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;FLorg/joml/Matrix4fc;)V",
+                    shift = At.Shift.AFTER
+            )
+            *///?} else {
+            /*method = "renderLevel",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(FZLorg/joml/Matrix4f;)V",
+                    shift = At.Shift.AFTER
+            )
+            *///?}
+    )
+    private void polyblur$applyHybridHandBlur(CallbackInfo ci) {
+        if (PolyBlurConfig.INSTANCE.getBlurType() != 2 || !PolyBlurConfig.INSTANCE.isEnabled() || this.minecraft.level == null || this.minecraft.getConnection() == null) {
+            return;
+        }
+        //? if >=26.2 {
+        if (this.minecraft.gameRenderer.mainCamera().isPanoramicMode()) return;
+        HybridHandPhosphor.render(this.mainRenderTarget);
+        //?} elif >=26.1 {
+        /*if (this.minecraft.gameRenderer.getMainCamera().isPanoramicMode()) return;
+        HybridHandPhosphor.render(this.minecraft.getMainRenderTarget());
+        *///?} else {
+        /*if (this.minecraft.gameRenderer.isPanoramicMode()) return;
+        HybridHandPhosphor.render(this.minecraft.getMainRenderTarget());
+        *///?}
     }
     //?}
 
