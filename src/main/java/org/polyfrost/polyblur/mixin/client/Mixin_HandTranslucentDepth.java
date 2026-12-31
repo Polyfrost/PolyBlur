@@ -48,7 +48,7 @@ public class Mixin_HandTranslucentDepth {
     @Unique
     private static boolean polyblur$writesDepth(ItemStack stack, ModelTransformations.Type type) {
         return type == ModelTransformations.Type.FIRST_PERSON && !stack.hasEnchantmentGlint()
-                && GLX.usePostProcess && PolyBlurConfig.INSTANCE.isEnabled() && PolyBlurConfig.INSTANCE.getBlurType() == 2;
+                && GLX.useFbo() && GLX.usePostProcess && PolyBlurConfig.INSTANCE.isEnabled() && PolyBlurConfig.INSTANCE.getBlurType() == 2;
     }
     *///?}
 }

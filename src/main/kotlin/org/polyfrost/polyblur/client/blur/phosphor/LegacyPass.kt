@@ -99,23 +99,26 @@ import org.apache.logging.log4j.LogManager
 import org.lwjgl.opengl.GL11
 import org.lwjgl.util.vector.Matrix4f
 
-class LegacyTarget(width: Int, height: Int) : RenderTarget(width, height, false) {
+// reads from a copy of the screen and draws straight to it, because Argentum's Direct Rendering
+// turns itself off when a pass uses the main target
+class ScreenTarget private constructor(width: Int, height: Int) : RenderTarget(width, height, false) {
+    override fun bindWrite(viewport: Boolean) = Minecraft.getInstance().mainRenderTarget.bindWrite(viewport)
+
     override fun clear() {}
-}
 
-object LegacyWorldTarget {
-    var target: LegacyTarget? = null
-        private set
+    companion object {
+        private var instance: ScreenTarget? = null
 
-    fun ensure(width: Int, height: Int): LegacyTarget {
-        target?.let { if (it.width == width && it.height == height) return it }
-        target?.destroyBuffers()
-        return LegacyTarget(width, height).also { target = it }
-    }
+        fun ofSize(width: Int, height: Int): ScreenTarget {
+            instance?.let { if (it.width == width && it.height == height) return it }
+            free()
+            return ScreenTarget(width, height).also { instance = it }
+        }
 
-    fun free() {
-        target?.destroyBuffers()
-        target = null
+        fun free() {
+            instance?.destroyBuffers()
+            instance = null
+        }
     }
 }
 
@@ -123,14 +126,14 @@ object LegacyPasses {
     private val logger = LogManager.getLogger(LegacyPasses::class.java)
     private const val MAX_SAMPLER_UNIT = 2
 
-    fun create(program: String, input: RenderTarget, output: RenderTarget, vararg uniforms: String): PostPass? {
+    fun create(program: String, screen: ScreenTarget, vararg uniforms: String): PostPass? {
         // vanilla keeps the shader cached when a pass fails to load, even after a reload
         Program.Type.FRAGMENT.programs.remove(program)
         var pass: PostPass? = null
         return runCatching {
-            PostPass(Minecraft.getInstance().resourceManager, program, input, output).also {
+            PostPass(Minecraft.getInstance().resourceManager, program, screen, screen).also {
                 pass = it
-                it.setOrthoMatrix(ortho(output.width, output.height))
+                it.setOrthoMatrix(ortho(screen.width, screen.height))
                 // vanilla only warns when a shader does not link, which leaves it without uniforms
                 for (name in uniforms) requireNotNull(it.effect.getUniform(name)) { "No uniform $name" }.set(0f)
             }
@@ -151,14 +154,11 @@ object LegacyPasses {
         GlStateManager.matrixMode(GL11.GL_MODELVIEW)
     }
 
-    fun copy(src: RenderTarget, dst: RenderTarget) {
-        src.bindWrite(false)
+    fun copyScreen(screen: ScreenTarget) {
+        screen.bindWrite(false)
         GlStateManager.activeTexture(GLX.GL_TEXTURE0)
-        GlStateManager.bindTexture(dst.colorTextureId)
-        GL11.glCopyTexSubImage2D(
-            GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0,
-            minOf(src.width, dst.width), minOf(src.height, dst.height)
-        )
+        GlStateManager.bindTexture(screen.colorTextureId)
+        GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, screen.width, screen.height)
     }
 
     fun restore(mainTarget: RenderTarget) {

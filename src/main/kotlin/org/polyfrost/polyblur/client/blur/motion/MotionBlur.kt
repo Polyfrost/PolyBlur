@@ -4,7 +4,7 @@ package org.polyfrost.polyblur.client.blur.motion
 /*import com.mojang.blaze3d.pipeline.RenderTarget
 import net.minecraft.client.render.PostPass
 import org.polyfrost.polyblur.client.blur.phosphor.LegacyPasses
-import org.polyfrost.polyblur.client.blur.phosphor.LegacyWorldTarget
+import org.polyfrost.polyblur.client.blur.phosphor.ScreenTarget
 
 object MotionBlur {
     private var pass: PostPass? = null
@@ -13,16 +13,16 @@ object MotionBlur {
     @JvmStatic
     fun render(renderTarget: RenderTarget) {
         MotionVelocity.update(renderTarget.viewWidth, renderTarget.viewHeight)
-        if (MotionVelocity.still) return
-        val output = LegacyWorldTarget.ensure(renderTarget.width, renderTarget.height)
-        val pass = getPass(renderTarget, output) ?: return renderTarget.bindWrite(true)
+        if (MotionVelocity.still || loadFailed) return
+        val screen = ScreenTarget.ofSize(renderTarget.width, renderTarget.height)
+        val pass = getPass(screen) ?: return renderTarget.bindWrite(true)
         val effect = pass.effect
         effect.getUniform("VelocityX")?.set(MotionVelocity.velX)
         effect.getUniform("VelocityY")?.set(MotionVelocity.velY)
         effect.getUniform("Samples")?.set(MotionVelocity.samples)
         effect.getUniform("Jitter")?.set(MotionVelocity.JITTER)
+        LegacyPasses.copyScreen(screen)
         LegacyPasses.run(pass)
-        LegacyPasses.copy(output, renderTarget)
         LegacyPasses.restore(renderTarget)
     }
 
@@ -37,12 +37,11 @@ object MotionBlur {
         pass = null
     }
 
-    private fun getPass(renderTarget: RenderTarget, output: RenderTarget): PostPass? {
-        if (loadFailed) return null
-        pass?.let { if (it.inTarget === renderTarget && it.outTarget === output) return it }
+    private fun getPass(screen: ScreenTarget): PostPass? {
+        pass?.let { if (it.inTarget === screen) return it }
         pass?.close()
         pass = LegacyPasses.create(
-            "unity_motion_blur", renderTarget, output, "VelocityX", "VelocityY", "Samples", "Jitter"
+            "unity_motion_blur", screen, "VelocityX", "VelocityY", "Samples", "Jitter"
         )
         loadFailed = pass == null
         return pass

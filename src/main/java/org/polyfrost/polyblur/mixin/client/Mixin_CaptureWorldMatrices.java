@@ -91,7 +91,7 @@ public class Mixin_CaptureWorldMatrices {
     /*// after the profiler swap so mods drawing at the end of the world, like custom block highlight, still get world depth and the world blur
     @Inject(method = "render(IFJ)V", at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiler/Profiler;swap(Ljava/lang/String;)V", args = "ldc=hand", shift = At.Shift.AFTER))
     private void polyblur$renderWorldBlur(int anaglyphRenderPass, float tickDelta, long renderTimeLimit, CallbackInfo ci) {
-        if (!PolyBlurConfig.INSTANCE.isEnabled() || !GLX.usePostProcess) {
+        if (!PolyBlurConfig.INSTANCE.isEnabled() || !GLX.useFbo() || !GLX.usePostProcess) {
             return;
         }
 
@@ -114,7 +114,7 @@ public class Mixin_CaptureWorldMatrices {
 
     @Inject(method = "renderItemInHand(FI)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;disableLightMap()V", shift = At.Shift.AFTER))
     private void polyblur$renderHybridHandBlur(float tickDelta, int anaglyphRenderPass, CallbackInfo ci) {
-        if (PolyBlurConfig.INSTANCE.isEnabled() && GLX.usePostProcess && PolyBlurConfig.INSTANCE.getBlurType() == 2) {
+        if (PolyBlurConfig.INSTANCE.isEnabled() && GLX.useFbo() && GLX.usePostProcess && PolyBlurConfig.INSTANCE.getBlurType() == 2) {
             HybridHandPhosphor.render(Minecraft.getInstance().getMainRenderTarget());
         }
     }

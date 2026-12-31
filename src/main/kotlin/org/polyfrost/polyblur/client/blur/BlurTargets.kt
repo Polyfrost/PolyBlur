@@ -6,7 +6,7 @@ import org.polyfrost.polyblur.client.blur.motion.MotionBlur
 import org.polyfrost.polyblur.client.blur.phosphor.PhosphorBlur
 *///?}
 //? if =1.8.9
-//import org.polyfrost.polyblur.client.blur.phosphor.LegacyWorldTarget
+//import org.polyfrost.polyblur.client.blur.phosphor.ScreenTarget
 //? if >1.8.9
 import org.polyfrost.polyblur.client.blur.motion.VelocityTarget
 //? if =1.21.1
@@ -35,7 +35,7 @@ object BlurTargets {
         PhosphorBlur.free()
         *///?}
         //? if =1.8.9
-        //LegacyWorldTarget.free()
+        //ScreenTarget.free()
         //? if =1.21.1
         //LegacyScratchTarget.free()
         //? if >1.8.9
