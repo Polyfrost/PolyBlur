@@ -1,16 +1,9 @@
 package org.polyfrost.polyblur.client.blur.phosphor
 
 //? if =1.21.1 || =1.8.9 {
-/*import com.google.gson.JsonSyntaxException
-import com.mojang.blaze3d.pipeline.RenderTarget
-//? if =1.21.1
-//import com.mojang.blaze3d.shaders.Program
-import net.minecraft.client.Minecraft
-import net.minecraft.client.renderer.PostChain
-import org.apache.logging.log4j.LogManager
+/*import com.mojang.blaze3d.pipeline.RenderTarget
 import org.polyfrost.polyblur.client.PolyBlurConfig
 import org.polyfrost.polyblur.client.blur.PhosphorFeedback
-import java.io.IOException
 //? if =1.8.9 {
 /*import com.mojang.renderpearl.backend.opengl.GlStateManager
 import net.minecraft.client.render.platform.GLX
@@ -18,12 +11,20 @@ import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL13
 import org.lwjgl.opengl.GL14
 import org.polyfrost.polyblur.client.blur.FrameClock
-*///?}
+*///?} else {
+import com.google.gson.JsonSyntaxException
+import com.mojang.blaze3d.shaders.Program
+import net.minecraft.client.Minecraft
+import net.minecraft.client.renderer.PostChain
+import org.apache.logging.log4j.LogManager
+import java.io.IOException
+//?}
 
 //? if =1.8.9 {
 /*object PhosphorBlur {
     private var previous: RenderTarget? = null
     private var lastFrame = -1L
+    private var lastHandOnly = false
 
     @JvmStatic
     val phosphorMode: Int
@@ -34,7 +35,10 @@ import org.polyfrost.polyblur.client.blur.FrameClock
         get() = PhosphorFeedback.of(phosphorMode, PolyBlurConfig.strength)
 
     @JvmStatic
-    fun render(renderTarget: RenderTarget) {
+    fun render(renderTarget: RenderTarget) = render(renderTarget, currentStrength, false)
+
+    @JvmStatic
+    fun render(renderTarget: RenderTarget, strength: Float, handOnly: Boolean) {
         val width = renderTarget.viewWidth
         val height = renderTarget.viewHeight
         val resized = previous.let { it == null || it.viewWidth != width || it.viewHeight != height }
@@ -43,11 +47,12 @@ import org.polyfrost.polyblur.client.blur.FrameClock
             previous = RenderTarget(width, height, false)
         }
         val prev = checkNotNull(previous)
-        val continuous = !resized && FrameClock.frame - lastFrame in 0..1
+        val continuous = !resized && handOnly == lastHandOnly && FrameClock.frame - lastFrame in 0..1
         lastFrame = FrameClock.frame
+        lastHandOnly = handOnly
 
         renderTarget.bindWrite(true)
-        blendPrevious(prev, if (continuous) currentStrength.coerceIn(0f, 0.99f) else 0f)
+        blendPrevious(prev, if (continuous) strength.coerceIn(0f, 0.99f) else 0f, handOnly)
         GlStateManager.bindTexture(prev.colorTextureId)
         GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, width, height)
     }
@@ -57,8 +62,8 @@ import org.polyfrost.polyblur.client.blur.FrameClock
         previous = null
     }
 
-    // also runs on restart frames with no feedback, so main always ends up with alpha 1 like the post chain left it
-    private fun blendPrevious(prev: RenderTarget, feedback: Float) {
+    // also runs on restart frames with no feedback, so main ends up with alpha 1 wherever this draws, like the post chain left it
+    private fun blendPrevious(prev: RenderTarget, feedback: Float, handOnly: Boolean) {
         for (unit in MAX_SAMPLER_UNIT downTo 1) {
             GlStateManager.activeTexture(GLX.GL_TEXTURE0 + unit)
             GlStateManager.disableTexture()
@@ -67,7 +72,12 @@ import org.polyfrost.polyblur.client.blur.FrameClock
         GlStateManager.enableTexture()
         GlStateManager.bindTexture(prev.colorTextureId)
         GlStateManager.colorMask(true, true, true, true)
-        GlStateManager.disableDepthTest()
+        if (handOnly) {
+            GlStateManager.enableDepthTest()
+            GlStateManager.depthFunc(GL11.GL_GREATER)
+        } else {
+            GlStateManager.disableDepthTest()
+        }
         GlStateManager.depthMask(false)
         GlStateManager.disableAlphaTest()
         GlStateManager.disableLighting()
@@ -98,10 +108,10 @@ import org.polyfrost.polyblur.client.blur.FrameClock
         }
 
         GL11.glBegin(GL11.GL_QUADS)
-        GL11.glTexCoord2f(0f, 0f); GL11.glVertex2f(-1f, -1f)
-        GL11.glTexCoord2f(1f, 0f); GL11.glVertex2f(1f, -1f)
-        GL11.glTexCoord2f(1f, 1f); GL11.glVertex2f(1f, 1f)
-        GL11.glTexCoord2f(0f, 1f); GL11.glVertex2f(-1f, 1f)
+        GL11.glTexCoord2f(0f, 0f); GL11.glVertex3f(-1f, -1f, 1f)
+        GL11.glTexCoord2f(1f, 0f); GL11.glVertex3f(1f, -1f, 1f)
+        GL11.glTexCoord2f(1f, 1f); GL11.glVertex3f(1f, 1f, 1f)
+        GL11.glTexCoord2f(0f, 1f); GL11.glVertex3f(-1f, 1f, 1f)
         GL11.glEnd()
 
         for (mode in MATRIX_MODES.reversedArray()) {
@@ -118,6 +128,7 @@ import org.polyfrost.polyblur.client.blur.FrameClock
         GlStateManager.disableBlend()
         GlStateManager.enableAlphaTest()
         GlStateManager.depthMask(true)
+        GlStateManager.depthFunc(GL11.GL_LEQUAL)
         GlStateManager.enableDepthTest()
         GlStateManager.colorMask(true, true, true, true)
     }
@@ -198,33 +209,7 @@ object PhosphorBlur {
 //?}
 
 //? if =1.8.9 {
-/*fun PostChain.setUniform(name: String, value: Float) {
-    for (pass in passes) {
-        pass.effect.getUniform(name)?.set(value)
-    }
-}
-
-private const val MAX_SAMPLER_UNIT = 2
-
-fun PostChain.processLegacy(passes: IntRange? = null) {
-    GlStateManager.matrixMode(GL11.GL_TEXTURE)
-    GlStateManager.pushMatrix()
-    GlStateManager.loadIdentity()
-    if (passes == null) process(0f) else this.passes.slice(passes).forEach { it.process(0f) }
-    GlStateManager.popMatrix()
-    GlStateManager.matrixMode(GL11.GL_MODELVIEW)
-    for (unit in MAX_SAMPLER_UNIT downTo 1) {
-        GlStateManager.activeTexture(GLX.GL_TEXTURE0 + unit)
-        GlStateManager.disableTexture()
-    }
-    GlStateManager.activeTexture(GLX.GL_TEXTURE0)
-    GlStateManager.enableTexture()
-    GlStateManager.color4f(1f, 1f, 1f, 1f)
-    GlStateManager.disableBlend()
-    GlStateManager.enableDepthTest()
-    GlStateManager.enableAlphaTest()
-    Minecraft.getInstance().mainRenderTarget.bindWrite(true)
-}
+/*private const val MAX_SAMPLER_UNIT = 2
 *///?}
 *///?}
 

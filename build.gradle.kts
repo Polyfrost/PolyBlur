@@ -14,6 +14,8 @@ tasks.processResources {
     if (sc.current.project.endsWith("-ornithe")) {
         exclude(
             "assets/polyblur/shaders/**",
+            "assets/minecraft/shaders/post/**",
+            "assets/minecraft/shaders/program/phosphor_*",
             "assets/minecraft/shaders/program/polyblur_*",
             "assets/minecraft/shaders/program/*_motion_blur.fsh",
         )
@@ -22,7 +24,6 @@ tasks.processResources {
         }
     } else {
         exclude("assets/minecraft/shaders/program/*_glsl120.fsh")
-        exclude("assets/minecraft/shaders/**/phosphor_hand.json")
         if (sc.current.version != "1.21.1") {
             exclude("assets/minecraft/shaders/**")
         }

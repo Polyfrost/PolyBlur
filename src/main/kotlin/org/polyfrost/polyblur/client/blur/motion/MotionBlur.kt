@@ -1,19 +1,64 @@
 package org.polyfrost.polyblur.client.blur.motion
 
-//? if =1.21.1 || =1.8.9 {
+//? if =1.8.9 {
+/*import com.mojang.blaze3d.pipeline.RenderTarget
+import net.minecraft.client.render.PostPass
+import org.polyfrost.polyblur.client.blur.phosphor.LegacyPasses
+import org.polyfrost.polyblur.client.blur.phosphor.LegacyWorldTarget
+
+object MotionBlur {
+    private var pass: PostPass? = null
+    private var loadFailed = false
+
+    @JvmStatic
+    fun render(renderTarget: RenderTarget) {
+        MotionVelocity.update(renderTarget.viewWidth, renderTarget.viewHeight)
+        if (MotionVelocity.still) return
+        val output = LegacyWorldTarget.ensure(renderTarget.width, renderTarget.height)
+        val pass = getPass(renderTarget, output) ?: return renderTarget.bindWrite(true)
+        val effect = pass.effect
+        effect.getUniform("VelocityX")?.set(MotionVelocity.velX)
+        effect.getUniform("VelocityY")?.set(MotionVelocity.velY)
+        effect.getUniform("Samples")?.set(MotionVelocity.samples)
+        effect.getUniform("Jitter")?.set(MotionVelocity.JITTER)
+        LegacyPasses.run(pass)
+        LegacyPasses.copy(output, renderTarget)
+        LegacyPasses.restore(renderTarget)
+    }
+
+    @JvmStatic
+    fun reload() {
+        free()
+        loadFailed = false
+    }
+
+    fun free() {
+        pass?.close()
+        pass = null
+    }
+
+    private fun getPass(renderTarget: RenderTarget, output: RenderTarget): PostPass? {
+        if (loadFailed) return null
+        pass?.let { if (it.inTarget === renderTarget && it.outTarget === output) return it }
+        pass?.close()
+        pass = LegacyPasses.create(
+            "unity_motion_blur", renderTarget, output, "VelocityX", "VelocityY", "Samples", "Jitter"
+        )
+        loadFailed = pass == null
+        return pass
+    }
+}
+*///?}
+
+//? if =1.21.1 {
 /*import com.google.gson.JsonSyntaxException
 import com.mojang.blaze3d.pipeline.RenderTarget
-//~ if =1.8.9 'com.mojang.blaze3d.shaders' -> 'net.minecraft.client.render.shaders'
 import com.mojang.blaze3d.shaders.Program
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.PostChain
 import org.apache.logging.log4j.LogManager
 import org.polyfrost.polyblur.client.blur.phosphor.location
 import java.io.IOException
-//? if =1.8.9 {
-/*import org.polyfrost.polyblur.client.blur.phosphor.processLegacy
-import org.polyfrost.polyblur.client.blur.phosphor.setUniform
-*///?}
 
 object MotionBlur {
     private val logger = LogManager.getLogger(MotionBlur::class.java)
@@ -26,13 +71,13 @@ object MotionBlur {
 
     @JvmStatic
     fun render(renderTarget: RenderTarget) {
-        val shader = getPostChain(renderTarget) ?: return
         MotionVelocity.update(renderTarget.viewWidth, renderTarget.viewHeight)
+        if (MotionVelocity.still) return
+        val shader = getPostChain(renderTarget) ?: return
         shader.setUniform("VelocityX", MotionVelocity.velX)
         shader.setUniform("VelocityY", MotionVelocity.velY)
         shader.setUniform("Samples", MotionVelocity.samples)
         shader.setUniform("Jitter", MotionVelocity.JITTER)
-        //~ if =1.8.9 'process(0f)' -> 'processLegacy()'
         shader.process(0f)
     }
 
@@ -157,6 +202,7 @@ object MotionBlur {
         val tempTarget = InternalTargetTracker.target ?: return
 
         MotionVelocity.update(renderTarget.width, renderTarget.height)
+        if (MotionVelocity.still) return
         MotionBlurUniforms.upload(
             MotionVelocity.velX,
             MotionVelocity.velY,

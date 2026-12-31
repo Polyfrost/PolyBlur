@@ -21,7 +21,7 @@ import org.polyfrost.polyblur.client.blur.phosphor.PhosphorBlur;
 /*import org.polyfrost.polyblur.client.blur.phosphor.LegacyProgram;
 import org.polyfrost.polyblur.client.blur.motion.VelocityTarget;
 *///?}
-//? if >1.21.5 || =1.8.9
+//? if >1.21.5
 import org.polyfrost.polyblur.client.blur.phosphor.HybridHandPhosphor;
 import org.polyfrost.polyblur.client.blur.motion.MotionBlur;
 //? if >1.21.1
@@ -62,9 +62,7 @@ public class Mixin_ApplyPhosphorBlur {
     @Inject(method = "reloadShaders", at = @At("HEAD"))
     private void polyblur$dropOutdatedShaders(CallbackInfo ci) {
         MotionBlur.reload();
-        //? if =1.8.9 {
-        /^HybridHandPhosphor.reload();
-        ^///?} else {
+        //? if =1.21.1 {
         /^PhosphorBlur.reload();
         LegacyProgram.free();
         VelocityTarget.free();
@@ -119,9 +117,7 @@ public class Mixin_ApplyPhosphorBlur {
         //? if =1.8.9 {
         /*if (!GLX.usePostProcess) return;
         RenderTarget target = this.minecraft.getMainRenderTarget();
-        if (PolyBlurConfig.INSTANCE.getBlurType() == 2) {
-            HybridHandPhosphor.render(target);
-        } else if (PolyBlurConfig.INSTANCE.getBlurHand()) {
+        if (PolyBlurConfig.INSTANCE.getBlurType() != 2 && PolyBlurConfig.INSTANCE.getBlurHand()) {
             if (useMotion) MotionBlur.render(target);
             else PhosphorBlur.render(target);
         }
