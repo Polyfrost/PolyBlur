@@ -114,6 +114,11 @@ object LegacyWorldTarget {
         target?.destroyBuffers()
         return LegacyTarget(width, height).also { target = it }
     }
+
+    fun free() {
+        target?.destroyBuffers()
+        target = null
+    }
 }
 
 object LegacyPasses {

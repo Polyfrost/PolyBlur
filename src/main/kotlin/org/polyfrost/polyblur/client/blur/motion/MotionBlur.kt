@@ -27,10 +27,14 @@ object MotionBlur {
     }
 
     @JvmStatic
+    fun reload() {
+        free()
+        loadFailed = false
+    }
+
     fun free() {
         pass?.close()
         pass = null
-        loadFailed = false
     }
 
     private fun getPass(renderTarget: RenderTarget, output: RenderTarget): PostPass? {
@@ -76,10 +80,14 @@ object MotionBlur {
     }
 
     @JvmStatic
+    fun reload() {
+        free()
+        loadFailed = false
+    }
+
     fun free() {
         postChain?.close()
         postChain = null
-        loadFailed = false
     }
 
     private fun getPostChain(renderTarget: RenderTarget): PostChain? {

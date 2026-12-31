@@ -57,6 +57,11 @@ import java.io.IOException
         GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, width, height)
     }
 
+    fun free() {
+        previous?.destroyBuffers()
+        previous = null
+    }
+
     // also runs on restart frames with no feedback, so main ends up with alpha 1 wherever this draws, like the post chain left it
     private fun blendPrevious(prev: RenderTarget, feedback: Float, handOnly: Boolean) {
         for (unit in MAX_SAMPLER_UNIT downTo 1) {
@@ -137,6 +142,7 @@ object PhosphorBlur {
 
     private var postChain: PostChain? = null
     private var loadFailed = false
+    private var bootstrap = false
     private var prevWidth = -1
     private var prevHeight = -1
 
@@ -151,16 +157,22 @@ object PhosphorBlur {
     @JvmStatic
     fun render(renderTarget: RenderTarget) {
         val shader = getPostChain(renderTarget) ?: return
-        shader.setUniform("BlendFactor", currentStrength)
+        // a new chain has no previous frame yet, and blending with black would darken the screen
+        shader.setUniform("BlendFactor", if (bootstrap) 0f else currentStrength)
+        bootstrap = false
         shader.setUniform("Mode", phosphorMode.toFloat())
         shader.process(0f)
     }
 
     @JvmStatic
+    fun reload() {
+        free()
+        loadFailed = false
+    }
+
     fun free() {
         postChain?.close()
         postChain = null
-        loadFailed = false
     }
 
     private fun getPostChain(renderTarget: RenderTarget): PostChain? {
@@ -179,6 +191,7 @@ object PhosphorBlur {
             PostChain(minecraft.textureManager, minecraft.resourceManager, renderTarget, shaderLocation).also {
                 it.resize(renderTarget.viewWidth, renderTarget.viewHeight)
                 postChain = it
+                bootstrap = true
                 prevWidth = renderTarget.viewWidth
                 prevHeight = renderTarget.viewHeight
             }

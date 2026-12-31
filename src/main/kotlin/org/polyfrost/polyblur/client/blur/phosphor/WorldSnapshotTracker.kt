@@ -52,7 +52,7 @@ object WorldSnapshotTracker {
         prevHeight = height
     }
 
-    private fun free() {
+    fun free() {
         internalSnapshot?.let { framebufferFactory?.free(it) }
         internalSnapshot = null
         holdsFrame = false
