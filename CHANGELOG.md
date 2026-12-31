@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed the blur being invisible on Intel GPUs that skip texture copies
 - Fixed Unity and Hybrid blur turning off Argentum's Direct Rendering on 1.8.9
+- Fixed Hybrid blur smearing the fire and underwater overlays on 1.8.9
 - Fixed resource packs that change the blur shaders not applying until the window was resized or the game restarted on 1.8.9 and 1.21.1
 - Fixed lag and growing video memory use when a resource pack breaks a blur shader on 1.8.9 and 1.21.1
 - Fixed the blur staying off until a restart after a resource pack had an incomplete blur shader on 1.8.9 and 1.21.1
