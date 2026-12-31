@@ -41,7 +41,9 @@ object MotionBlur {
         if (loadFailed) return null
         pass?.let { if (it.inTarget === screen) return it }
         pass?.close()
-        pass = LegacyPasses.create("unity_motion_blur", screen)
+        pass = LegacyPasses.create(
+            "unity_motion_blur", screen, "VelocityX", "VelocityY", "Samples", "Jitter"
+        )
         loadFailed = pass == null
         return pass
     }

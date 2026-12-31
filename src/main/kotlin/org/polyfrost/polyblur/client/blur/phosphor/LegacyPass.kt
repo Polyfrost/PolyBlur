@@ -89,8 +89,7 @@ object LegacyPassState {
 *///?}
 
 //? if =1.8.9 {
-/*import com.google.gson.JsonSyntaxException
-import com.mojang.blaze3d.pipeline.RenderTarget
+/*import com.mojang.blaze3d.pipeline.RenderTarget
 import com.mojang.renderpearl.backend.opengl.GlStateManager
 import net.minecraft.client.Minecraft
 import net.minecraft.client.render.PostPass
@@ -99,7 +98,6 @@ import net.minecraft.client.render.shaders.Program
 import org.apache.logging.log4j.LogManager
 import org.lwjgl.opengl.GL11
 import org.lwjgl.util.vector.Matrix4f
-import java.io.IOException
 
 // reads from a copy of the screen and draws straight to it, because Argentum's Direct Rendering
 // turns itself off when a pass uses the main target
@@ -128,20 +126,21 @@ object LegacyPasses {
     private val logger = LogManager.getLogger(LegacyPasses::class.java)
     private const val MAX_SAMPLER_UNIT = 2
 
-    fun create(program: String, screen: ScreenTarget): PostPass? {
+    fun create(program: String, screen: ScreenTarget, vararg uniforms: String): PostPass? {
         // vanilla keeps the shader cached when a pass fails to load, even after a reload
         Program.Type.FRAGMENT.programs.remove(program)
-        return try {
+        var pass: PostPass? = null
+        return runCatching {
             PostPass(Minecraft.getInstance().resourceManager, program, screen, screen).also {
+                pass = it
                 it.setOrthoMatrix(ortho(screen.width, screen.height))
+                // vanilla only warns when a shader does not link, which leaves it without uniforms
+                for (name in uniforms) requireNotNull(it.effect.getUniform(name)) { "No uniform $name" }.set(0f)
             }
-        } catch (e: IOException) {
-            logger.error("Could not load shader {}", program, e)
-            null
-        } catch (e: JsonSyntaxException) {
-            logger.error("Could not parse shader {}", program, e)
-            null
-        }
+        }.onFailure {
+            logger.error("Could not load shader {}", program, it)
+            pass?.close()
+        }.getOrNull()
     }
 
     fun run(pass: PostPass) {
