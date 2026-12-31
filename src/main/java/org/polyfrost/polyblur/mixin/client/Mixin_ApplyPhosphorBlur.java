@@ -8,6 +8,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 //? if >1.8.9 && <1.21.11
 //import com.mojang.blaze3d.systems.RenderSystem;
+//? if >1.21.1 && <26.2 {
+/*import net.minecraft.client.renderer.RenderBuffers;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
+*///?}
 //? if =1.8.9
 //import net.minecraft.client.render.platform.GLX;
 import org.polyfrost.polyblur.client.PolyBlurConfig;
@@ -42,6 +46,10 @@ public class Mixin_ApplyPhosphorBlur {
     private Minecraft minecraft;
     //? if >=26.2
     @Shadow @Final private RenderTarget mainRenderTarget;
+    //? if >1.21.1 && <26.2 {
+    /*@Shadow @Final private FeatureRenderDispatcher featureRenderDispatcher;
+    @Shadow @Final private RenderBuffers renderBuffers;
+    *///?}
 
     //~ if =1.8.9 '"render"' -> '"render(FJ)V"'
     @Inject(method = "render", at = @At("HEAD"))
@@ -119,9 +127,7 @@ public class Mixin_ApplyPhosphorBlur {
         //? if =1.8.9 {
         /*if (!GLX.usePostProcess) return;
         RenderTarget target = this.minecraft.getMainRenderTarget();
-        if (PolyBlurConfig.INSTANCE.getBlurType() == 2) {
-            HybridHandPhosphor.render(target);
-        } else if (PolyBlurConfig.INSTANCE.getBlurHand()) {
+        if (PolyBlurConfig.INSTANCE.getBlurType() != 2 && PolyBlurConfig.INSTANCE.getBlurHand()) {
             if (useMotion) MotionBlur.render(target);
             else PhosphorBlur.render(target);
         }
@@ -176,10 +182,6 @@ public class Mixin_ApplyPhosphorBlur {
             }
             return;
         }
-        if (blurType == 2) {
-            HybridHandPhosphor.render(target);
-            return;
-        }
         if (blurType != 1) return;
         if (!PolyBlurConfig.INSTANCE.getBlurHand()) return;
         if (BlurSettings.getVelocityBuffer()) {
@@ -189,6 +191,50 @@ public class Mixin_ApplyPhosphorBlur {
         } else {
             MotionBlur.render(target);
         }
+    }
+
+    @Inject(
+            //? if >=26.3 {
+            method = "render3dHud",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V",
+                    shift = At.Shift.AFTER
+            )
+            //?} elif >=26.2 {
+            /*method = "renderLevel",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;FLorg/joml/Matrix4fc;)V",
+                    shift = At.Shift.AFTER
+            )
+            *///?} else {
+            /*method = "renderLevel",
+            at = @At(
+                    value = "INVOKE_STRING",
+                    target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V",
+                    args = "ldc=screenEffects"
+            )
+            *///?}
+    )
+    private void polyblur$applyHybridHandBlur(CallbackInfo ci) {
+        if (PolyBlurConfig.INSTANCE.getBlurType() != 2 || !PolyBlurConfig.INSTANCE.isEnabled() || this.minecraft.level == null || this.minecraft.getConnection() == null) {
+            return;
+        }
+        //? if >=26.2 {
+        if (this.minecraft.gameRenderer.mainCamera().isPanoramicMode()) return;
+        HybridHandPhosphor.render(this.mainRenderTarget);
+        //?} elif >=26.1 {
+        /*if (this.minecraft.gameRenderer.getMainCamera().isPanoramicMode()) return;
+        this.featureRenderDispatcher.renderAllFeatures();
+        this.renderBuffers.bufferSource().endBatch();
+        HybridHandPhosphor.render(this.minecraft.getMainRenderTarget());
+        *///?} else {
+        /*if (this.minecraft.gameRenderer.isPanoramicMode()) return;
+        this.featureRenderDispatcher.renderAllFeatures();
+        this.renderBuffers.bufferSource().endBatch();
+        HybridHandPhosphor.render(this.minecraft.getMainRenderTarget());
+        *///?}
     }
     //?}
 
