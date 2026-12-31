@@ -13,7 +13,7 @@ object MotionBlur {
     @JvmStatic
     fun render(renderTarget: RenderTarget) {
         MotionVelocity.update(renderTarget.viewWidth, renderTarget.viewHeight)
-        if (MotionVelocity.still) return
+        if (MotionVelocity.still || loadFailed) return
         val screen = ScreenTarget.ofSize(renderTarget.width, renderTarget.height)
         val pass = getPass(screen) ?: return renderTarget.bindWrite(true)
         val effect = pass.effect
@@ -38,7 +38,6 @@ object MotionBlur {
     }
 
     private fun getPass(screen: ScreenTarget): PostPass? {
-        if (loadFailed) return null
         pass?.let { if (it.inTarget === screen) return it }
         pass?.close()
         pass = LegacyPasses.create(
