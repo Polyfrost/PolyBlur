@@ -1,6 +1,6 @@
 mod.id = "polyblur"
 mod.name = "PolyBlur"
-mod.version = "2.2.12"
+mod.version = "2.2.13"
 
 publish.modrinth = "xT45UG5o"
 publish.curseforge = "1147793"
