@@ -15,6 +15,7 @@ tasks.processResources {
         exclude(
             "assets/polyblur/shaders/**",
             "assets/minecraft/shaders/post/**",
+            "assets/minecraft/shaders/program/phosphor_*",
             "assets/minecraft/shaders/program/polyblur_*",
             "assets/minecraft/shaders/program/*_motion_blur.fsh",
         )
