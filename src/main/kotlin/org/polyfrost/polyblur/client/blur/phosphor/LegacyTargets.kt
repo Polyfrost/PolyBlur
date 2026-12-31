@@ -62,34 +62,3 @@ private fun newLegacyTarget(width: Int, height: Int): TextureTarget =
     TextureTarget(width, height, false, Minecraft.ON_OSX)
 
 *///?}
-
-//? if =1.8.9 {
-/*import com.mojang.blaze3d.pipeline.RenderTarget
-import com.mojang.renderpearl.backend.opengl.GlStateManager
-import net.minecraft.client.Minecraft
-import net.minecraft.client.render.platform.GLX
-import org.lwjgl.opengl.GL11
-
-class ScreenTarget private constructor(width: Int, height: Int) : RenderTarget(width, height, false) {
-    override fun bindWrite(viewport: Boolean) = Minecraft.getInstance().mainRenderTarget.bindWrite(viewport)
-
-    override fun clear() {}
-
-    companion object {
-        private var instance: ScreenTarget? = null
-
-        fun ofSize(width: Int, height: Int): ScreenTarget {
-            val target = instance ?: ScreenTarget(width, height).also { instance = it }
-            if (target.width != width || target.height != height) target.resize(width, height)
-            return target
-        }
-    }
-}
-
-fun RenderTarget.copyFromScreen() {
-    Minecraft.getInstance().mainRenderTarget.bindWrite(false)
-    GlStateManager.activeTexture(GLX.GL_TEXTURE0)
-    GlStateManager.bindTexture(colorTextureId)
-    GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, width, height)
-}
-*///?}

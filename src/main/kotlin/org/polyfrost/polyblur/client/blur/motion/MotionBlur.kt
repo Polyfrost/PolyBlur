@@ -1,44 +1,97 @@
 package org.polyfrost.polyblur.client.blur.motion
 
-//? if =1.21.1 || =1.8.9 {
+//? if =1.8.9 {
+/*import com.mojang.blaze3d.pipeline.RenderTarget
+import net.minecraft.client.render.PostPass
+import org.polyfrost.polyblur.client.blur.phosphor.LegacyPasses
+import org.polyfrost.polyblur.client.blur.phosphor.ScreenTarget
+
+object MotionBlur {
+    private var pass: PostPass? = null
+    private var loadFailed = false
+
+    @JvmStatic
+    fun render(renderTarget: RenderTarget) {
+        MotionVelocity.update(renderTarget.viewWidth, renderTarget.viewHeight)
+        if (MotionVelocity.still) return
+        val screen = ScreenTarget.ofSize(renderTarget.width, renderTarget.height)
+        val pass = getPass(screen) ?: return renderTarget.bindWrite(true)
+        val effect = pass.effect
+        effect.getUniform("VelocityX")?.set(MotionVelocity.velX)
+        effect.getUniform("VelocityY")?.set(MotionVelocity.velY)
+        effect.getUniform("Samples")?.set(MotionVelocity.samples)
+        effect.getUniform("Jitter")?.set(MotionVelocity.JITTER)
+        LegacyPasses.copyScreen(screen)
+        LegacyPasses.run(pass)
+        LegacyPasses.restore(renderTarget)
+    }
+
+    @JvmStatic
+    fun reload() {
+        free()
+        loadFailed = false
+    }
+
+    fun free() {
+        pass?.close()
+        pass = null
+    }
+
+    private fun getPass(screen: ScreenTarget): PostPass? {
+        if (loadFailed) return null
+        pass?.let { if (it.inTarget === screen) return it }
+        pass?.close()
+        pass = LegacyPasses.create("unity_motion_blur", screen)
+        loadFailed = pass == null
+        return pass
+    }
+}
+*///?}
+
+//? if =1.21.1 {
 /*import com.google.gson.JsonSyntaxException
 import com.mojang.blaze3d.pipeline.RenderTarget
+import com.mojang.blaze3d.shaders.Program
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.PostChain
 import org.apache.logging.log4j.LogManager
 import org.polyfrost.polyblur.client.blur.phosphor.location
 import java.io.IOException
-//? if =1.8.9 {
-/*import org.polyfrost.polyblur.client.blur.phosphor.ScreenTarget
-import org.polyfrost.polyblur.client.blur.phosphor.copyFromScreen
-import org.polyfrost.polyblur.client.blur.phosphor.processLegacy
-import org.polyfrost.polyblur.client.blur.phosphor.setUniform
-*///?}
 
 object MotionBlur {
     private val logger = LogManager.getLogger(MotionBlur::class.java)
-    //~ if =1.8.9 'unity_motion_blur.json' -> 'unity_motion_blur_screen.json'
     private val shaderLocation = location("minecraft", "shaders/post/unity_motion_blur.json")
 
     private var postChain: PostChain? = null
+    private var loadFailed = false
     private var prevWidth = -1
     private var prevHeight = -1
 
     @JvmStatic
     fun render(renderTarget: RenderTarget) {
-        val shader = getPostChain(renderTarget) ?: return
         MotionVelocity.update(renderTarget.viewWidth, renderTarget.viewHeight)
+        if (MotionVelocity.still) return
+        val shader = getPostChain(renderTarget) ?: return
         shader.setUniform("VelocityX", MotionVelocity.velX)
         shader.setUniform("VelocityY", MotionVelocity.velY)
         shader.setUniform("Samples", MotionVelocity.samples)
         shader.setUniform("Jitter", MotionVelocity.JITTER)
-        //? if =1.8.9
-        //ScreenTarget.ofSize(prevWidth, prevHeight).copyFromScreen()
-        //~ if =1.8.9 'process(0f)' -> 'processLegacy()'
         shader.process(0f)
     }
 
+    @JvmStatic
+    fun reload() {
+        free()
+        loadFailed = false
+    }
+
+    fun free() {
+        postChain?.close()
+        postChain = null
+    }
+
     private fun getPostChain(renderTarget: RenderTarget): PostChain? {
+        if (loadFailed) return null
         if (postChain != null && renderTarget.viewWidth == prevWidth && renderTarget.viewHeight == prevHeight) {
             return postChain
         }
@@ -46,13 +99,11 @@ object MotionBlur {
         postChain?.close()
         postChain = null
 
+        // vanilla keeps the shader cached when a chain fails to load, even after a reload
+        Program.Type.FRAGMENT.programs.remove("unity_motion_blur")
         return try {
             val minecraft = Minecraft.getInstance()
-            //? if =1.8.9 {
-            /*val screen = ScreenTarget.ofSize(renderTarget.viewWidth, renderTarget.viewHeight)
-            *///?} else
-            val screen = renderTarget
-            PostChain(minecraft.textureManager, minecraft.resourceManager, screen, shaderLocation).also {
+            PostChain(minecraft.textureManager, minecraft.resourceManager, renderTarget, shaderLocation).also {
                 it.resize(renderTarget.viewWidth, renderTarget.viewHeight)
                 postChain = it
                 prevWidth = renderTarget.viewWidth
@@ -60,9 +111,11 @@ object MotionBlur {
             }
         } catch (e: IOException) {
             logger.error("Could not load motion blur", e)
+            loadFailed = true
             null
         } catch (e: JsonSyntaxException) {
             logger.error("Could not parse motion blur", e)
+            loadFailed = true
             null
         }
     }
@@ -147,6 +200,7 @@ object MotionBlur {
         val tempTarget = InternalTargetTracker.target ?: return
 
         MotionVelocity.update(renderTarget.width, renderTarget.height)
+        if (MotionVelocity.still) return
         MotionBlurUniforms.upload(
             MotionVelocity.velX,
             MotionVelocity.velY,

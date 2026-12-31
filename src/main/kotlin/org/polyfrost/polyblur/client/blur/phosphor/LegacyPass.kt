@@ -62,6 +62,12 @@ object LegacyPassState {
         private val logger = LogManager.getLogger(LegacyProgram::class.java)
         private val cache = HashMap<String, LegacyProgram?>()
 
+        @JvmStatic
+        fun free() {
+            cache.values.forEach { it?.effect?.close() }
+            cache.clear()
+        }
+
         fun get(name: String): LegacyProgram? {
             if (cache.containsKey(name)) return cache[name]
 
@@ -78,6 +84,107 @@ object LegacyPassState {
             cache[name] = program
             return program
         }
+    }
+}
+*///?}
+
+//? if =1.8.9 {
+/*import com.google.gson.JsonSyntaxException
+import com.mojang.blaze3d.pipeline.RenderTarget
+import com.mojang.renderpearl.backend.opengl.GlStateManager
+import net.minecraft.client.Minecraft
+import net.minecraft.client.render.PostPass
+import net.minecraft.client.render.platform.GLX
+import net.minecraft.client.render.shaders.Program
+import org.apache.logging.log4j.LogManager
+import org.lwjgl.opengl.GL11
+import org.lwjgl.util.vector.Matrix4f
+import java.io.IOException
+
+// reads from a copy of the screen and draws straight to it, because Argentum's Direct Rendering
+// turns itself off when a pass uses the main target
+class ScreenTarget private constructor(width: Int, height: Int) : RenderTarget(width, height, false) {
+    override fun bindWrite(viewport: Boolean) = Minecraft.getInstance().mainRenderTarget.bindWrite(viewport)
+
+    override fun clear() {}
+
+    companion object {
+        private var instance: ScreenTarget? = null
+
+        fun ofSize(width: Int, height: Int): ScreenTarget {
+            instance?.let { if (it.width == width && it.height == height) return it }
+            free()
+            return ScreenTarget(width, height).also { instance = it }
+        }
+
+        fun free() {
+            instance?.destroyBuffers()
+            instance = null
+        }
+    }
+}
+
+object LegacyPasses {
+    private val logger = LogManager.getLogger(LegacyPasses::class.java)
+    private const val MAX_SAMPLER_UNIT = 2
+
+    fun create(program: String, screen: ScreenTarget): PostPass? {
+        // vanilla keeps the shader cached when a pass fails to load, even after a reload
+        Program.Type.FRAGMENT.programs.remove(program)
+        return try {
+            PostPass(Minecraft.getInstance().resourceManager, program, screen, screen).also {
+                it.setOrthoMatrix(ortho(screen.width, screen.height))
+            }
+        } catch (e: IOException) {
+            logger.error("Could not load shader {}", program, e)
+            null
+        } catch (e: JsonSyntaxException) {
+            logger.error("Could not parse shader {}", program, e)
+            null
+        }
+    }
+
+    fun run(pass: PostPass) {
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0)
+        GlStateManager.matrixMode(GL11.GL_TEXTURE)
+        GlStateManager.pushMatrix()
+        GlStateManager.loadIdentity()
+        pass.process(0f)
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0)
+        GlStateManager.popMatrix()
+        GlStateManager.matrixMode(GL11.GL_MODELVIEW)
+    }
+
+    fun copyScreen(screen: ScreenTarget) {
+        screen.bindWrite(false)
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0)
+        GlStateManager.bindTexture(screen.colorTextureId)
+        GL11.glCopyTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, 0, 0, screen.width, screen.height)
+    }
+
+    fun restore(mainTarget: RenderTarget) {
+        for (unit in MAX_SAMPLER_UNIT downTo 1) {
+            GlStateManager.activeTexture(GLX.GL_TEXTURE0 + unit)
+            GlStateManager.disableTexture()
+        }
+        GlStateManager.activeTexture(GLX.GL_TEXTURE0)
+        GlStateManager.enableTexture()
+        GlStateManager.color4f(1f, 1f, 1f, 1f)
+        GlStateManager.disableBlend()
+        GlStateManager.enableDepthTest()
+        GlStateManager.enableAlphaTest()
+        mainTarget.bindWrite(true)
+    }
+
+    private fun ortho(width: Int, height: Int) = Matrix4f().apply {
+        setIdentity()
+        m00 = 2f / width
+        m11 = 2f / -height
+        m22 = -0.0020001999f
+        m33 = 1f
+        m03 = -1f
+        m13 = 1f
+        m23 = -1.0001999f
     }
 }
 *///?}

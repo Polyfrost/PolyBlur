@@ -9,12 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Updated to OneConfig 1.12.1
+- Improved blur performance on Minecraft 1.8.9
+- Reduced video memory usage while blur is off or after changing the blur type
+- Updated to OneConfig 1.13.0
 
 ### Fixed
 
 - Fixed the blur being invisible on Intel GPUs that skip texture copies
 - Fixed Unity and Hybrid blur turning off Argentum's Direct Rendering on 1.8.9
+- Fixed resource packs that change the blur shaders not applying until the window was resized or the game restarted on 1.8.9 and 1.21.1
+- Fixed lag and growing video memory use when a resource pack breaks a blur shader on 1.8.9 and 1.21.1
+- Fixed the blur staying off until a restart after a resource pack had an incomplete blur shader on 1.8.9 and 1.21.1
 
 ## [2.2.12] - 2026-12-09
 
