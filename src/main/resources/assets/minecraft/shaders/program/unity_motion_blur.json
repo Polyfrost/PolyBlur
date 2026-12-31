@@ -34,19 +34,79 @@
             "values": [ 1.0,  1.0 ]
         },
         {
-            "name": "VelocityX",
+            "name": "Reproj00",
+            "type": "float",
+            "count": 1,
+            "values": [ 1.0 ]
+        },
+        {
+            "name": "Reproj01",
             "type": "float",
             "count": 1,
             "values": [ 0.0 ]
         },
         {
-            "name": "VelocityY",
+            "name": "Reproj02",
             "type": "float",
             "count": 1,
             "values": [ 0.0 ]
         },
         {
-            "name": "Samples",
+            "name": "Reproj10",
+            "type": "float",
+            "count": 1,
+            "values": [ 0.0 ]
+        },
+        {
+            "name": "Reproj11",
+            "type": "float",
+            "count": 1,
+            "values": [ 1.0 ]
+        },
+        {
+            "name": "Reproj12",
+            "type": "float",
+            "count": 1,
+            "values": [ 0.0 ]
+        },
+        {
+            "name": "Reproj20",
+            "type": "float",
+            "count": 1,
+            "values": [ 0.0 ]
+        },
+        {
+            "name": "Reproj21",
+            "type": "float",
+            "count": 1,
+            "values": [ 0.0 ]
+        },
+        {
+            "name": "Reproj22",
+            "type": "float",
+            "count": 1,
+            "values": [ 1.0 ]
+        },
+        {
+            "name": "VelScale",
+            "type": "float",
+            "count": 1,
+            "values": [ 0.0 ]
+        },
+        {
+            "name": "Intensity",
+            "type": "float",
+            "count": 1,
+            "values": [ 0.0 ]
+        },
+        {
+            "name": "SampleScale",
+            "type": "float",
+            "count": 1,
+            "values": [ 0.0 ]
+        },
+        {
+            "name": "MaxSamples",
             "type": "float",
             "count": 1,
             "values": [ 4.0 ]
