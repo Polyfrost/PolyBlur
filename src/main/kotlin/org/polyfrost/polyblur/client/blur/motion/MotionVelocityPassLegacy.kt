@@ -5,13 +5,14 @@ package org.polyfrost.polyblur.client.blur.motion
 import org.joml.Matrix4f
 import org.joml.Vector4f
 import org.polyfrost.polyblur.client.PolyBlurConfig
+import org.polyfrost.polyblur.client.blur.FrameClock
 import org.polyfrost.polyblur.client.blur.phosphor.LegacyPassState
 import org.polyfrost.polyblur.client.blur.phosphor.LegacyProgram
 import org.polyfrost.polyblur.client.blur.phosphor.LegacyQuad
 
 object MotionVelocityPass {
     // encoding up to the blur cap instead of a fixed range keeps slow turns above the 8-bit noise floor
-    val maxVel: Float get() = PolyBlurConfig.strength / 10f * MotionBlurReproject.MAX_BLUR
+    val maxVel: Float get() = MotionVelocity.blurCap(MotionBlurReproject.MAX_BLUR)
 
     private val invCurVP = Matrix4f()
     private val prevVP = Matrix4f()
@@ -44,7 +45,7 @@ object MotionVelocityPass {
         program.uniform("Reproj").set(reproj)
         program.uniform("InvRow3").set(invRow3.x, invRow3.y, invRow3.z, invRow3.w)
         program.uniform("D").set(dVec.x, dVec.y, dVec.z, dVec.w)
-        program.uniform("MaxVel").set(maxVel / MotionVelocity.strengthGain)
+        program.uniform("MaxVel").set(maxVel / (MotionVelocity.strengthGain * FrameClock.legacyShutterScale))
 
         LegacyPassState.begin()
         velTarget.bindWrite(true)
