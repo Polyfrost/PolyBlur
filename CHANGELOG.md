@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed Unity and Hybrid blur smearing the screen for a frame when switching perspective
 - Fixed the blur being invisible on Intel GPUs that skip texture copies
 - Fixed Unity and Hybrid blur turning off Argentum's Direct Rendering on 1.8.9
 - Fixed Hybrid blur smearing the fire and underwater overlays on 1.8.9

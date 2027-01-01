@@ -1,6 +1,8 @@
 package org.polyfrost.polyblur.client.blur.motion
 
 //? if >1.8.9 {
+import net.minecraft.client.CameraType
+import net.minecraft.client.Minecraft
 import net.minecraft.world.phys.Vec3
 import org.joml.Matrix4f
 import org.polyfrost.polyblur.client.PolyBlurConfig
@@ -26,6 +28,7 @@ object WorldCamera {
     private var prevX = 0.0
     private var prevY = 0.0
     private var prevZ = 0.0
+    private var prevPerspective: CameraType? = null
     private var captures = 0
     private var velocityBound = MAX_ENCODED_OFFSET
 
@@ -40,12 +43,19 @@ object WorldCamera {
         curY = pos.y
         curZ = pos.z
 
+        val perspective = Minecraft.getInstance().options.cameraType
+        if (perspective != prevPerspective) captures = 0
+        prevPerspective = perspective
+        firstPair = captures == 1
         if (captures < 2) captures++
 
         updateVelocityBound()
     }
 
     val hasPrev: Boolean get() = captures >= 2
+
+    var firstPair = false
+        private set
 
     val velocitySettled: Boolean
         get() = hasPrev && velocityBound < SETTLED_EPSILON
@@ -60,7 +70,7 @@ object WorldCamera {
     }
 
     private fun isStatic(): Boolean {
-        if (!hasPrev) return false
+        if (!hasPrev || firstPair) return false
         if (!curVPm.equals(prevVPm, ROTATION_EPSILON)) return false
         if (!PolyBlurConfig.translationParallax) return true
         return abs(deltaX) < POSITION_EPSILON &&
