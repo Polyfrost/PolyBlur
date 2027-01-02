@@ -61,6 +61,7 @@ object PolyBlurConfig : KtConfig(
     )
 
     init {
+        disableAllUnless("isEnabled")
         hideIf(::phosphorMode) { blurType != 0 && blurType != 2 }
         hideIf(::blurHand) { blurType == 2 }
         hideIf(::handBlurStrength) { blurType != 2 }
