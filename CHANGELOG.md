@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The settings are grayed out while PolyBlur is off
+- Hand Blur Strength is hidden on Minecraft 1.21.1, where it does nothing
+
 ## [2.2.13] - 2026-12-31
 
 ### Changed
